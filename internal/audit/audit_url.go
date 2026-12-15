@@ -10,8 +10,10 @@ import (
 	"time"
 )
 
-// httpTimeout bounds one audit POST. The audit runs synchronously in the
-// request handler, so a slow receiver must not hold the client for long.
+// httpTimeout bounds one audit POST. The server wraps HTTPObserver in an
+// AsyncObserver, so the timeout does not delay responses to clients; it keeps
+// a hung receiver from stalling the queue worker and bounds the time one
+// event can take on shutdown.
 const httpTimeout = 3 * time.Second
 
 // HTTPObserver sends every event to a remote server as a JSON POST body.

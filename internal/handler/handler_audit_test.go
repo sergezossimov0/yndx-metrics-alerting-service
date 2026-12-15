@@ -49,6 +49,10 @@ var auditSuccessCases = []auditRequest{
 	{"updates batch", "/updates/", "application/json",
 		`[{"id":"Alloc","type":"gauge","value":1.5},{"id":"PollCount","type":"counter","delta":3}]`,
 		[]string{"Alloc", "PollCount"}},
+	// names are sorted whatever order the batch has
+	{"updates batch unsorted", "/updates/", "application/json",
+		`[{"id":"PollCount","type":"counter","delta":3},{"id":"HeapAlloc","type":"gauge","value":2},{"id":"Alloc","type":"gauge","value":1.5}]`,
+		[]string{"Alloc", "HeapAlloc", "PollCount"}},
 }
 
 func newAuditRouter(pub AuditPublisher, updater interface {
