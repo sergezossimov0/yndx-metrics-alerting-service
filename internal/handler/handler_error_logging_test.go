@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
@@ -77,7 +78,7 @@ func assertClientErrorNotLogged(t *testing.T, tc clientErrorCase) {
 type serverErrorCase struct {
 	name        string
 	route       string
-	handler     func(MetricUpdater, *zap.Logger) http.HandlerFunc
+	handler     func(MetricUpdater, AuditPublisher, *zap.Logger) http.HandlerFunc
 	target      string
 	contentType string
 	body        string
@@ -109,7 +110,7 @@ func assertServerErrorLoggedAndNotLeaked(t *testing.T, tc serverErrorCase) {
 
 	log, logs := newObservedLogger()
 	r := chi.NewRouter()
-	r.Post(tc.route, tc.handler(&metricUpdaterMock{err: errors.New(serverErrorCause)}, log))
+	r.Post(tc.route, tc.handler(&metricUpdaterMock{err: errors.New(serverErrorCause)}, audit.NewPublisher(zap.NewNop()), log))
 
 	req := httptest.NewRequest(http.MethodPost, tc.target, strings.NewReader(tc.body))
 	req.Header.Set("Content-Type", tc.contentType)

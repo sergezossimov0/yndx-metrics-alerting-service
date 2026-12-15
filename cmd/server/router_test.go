@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
 	"go.uber.org/zap"
 )
@@ -23,7 +24,7 @@ func postWithBadSignature(t *testing.T, signKey []byte) *httptest.ResponseRecord
 	req.Header.Set(signature.Header, "not-a-signature")
 	res := httptest.NewRecorder()
 
-	newRouter(s, signKey, zap.NewNop()).ServeHTTP(res, req)
+	newRouter(s, signKey, audit.NewPublisher(zap.NewNop()), zap.NewNop()).ServeHTTP(res, req)
 	return res
 }
 

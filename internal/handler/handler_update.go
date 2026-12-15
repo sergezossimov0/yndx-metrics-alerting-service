@@ -27,7 +27,7 @@ type MetricUpdater interface {
 	UpdateMetric(ctx context.Context, metric *models.Metrics) error
 }
 
-func UpdateMetricsJSONHandler(updater MetricUpdater, log *zap.Logger) http.HandlerFunc {
+func UpdateMetricsJSONHandler(updater MetricUpdater, auditor AuditPublisher, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)
 		if contentType != "" && !strings.HasPrefix(contentType, contentTypeJSON) {
@@ -56,6 +56,8 @@ func UpdateMetricsJSONHandler(updater MetricUpdater, log *zap.Logger) http.Handl
 			return
 		}
 
+		publishAudit(r, auditor, req)
+
 		w.Header().Set(headerContentType, contentTypeTextPlain)
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
@@ -70,7 +72,7 @@ type MetricBatchUpdater interface {
 // metrics. The batch is all-or-nothing: if any metric is invalid, the request
 // is rejected with 400 and nothing is stored. An empty batch is a client
 // error too, since there is nothing to update.
-func UpdateMetricsBatchJSONHandler(updater MetricBatchUpdater, log *zap.Logger) http.HandlerFunc {
+func UpdateMetricsBatchJSONHandler(updater MetricBatchUpdater, auditor AuditPublisher, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)
 		if contentType != "" && !strings.HasPrefix(contentType, contentTypeJSON) {
@@ -101,6 +103,8 @@ func UpdateMetricsBatchJSONHandler(updater MetricBatchUpdater, log *zap.Logger) 
 			http.Error(w, msgFailedUpdateMetrics, http.StatusInternalServerError)
 			return
 		}
+
+		publishAudit(r, auditor, req...)
 
 		w.Header().Set(headerContentType, contentTypeTextPlain)
 		w.WriteHeader(http.StatusOK)

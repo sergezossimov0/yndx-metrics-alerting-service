@@ -55,6 +55,15 @@ func start() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// before the storage: a bad audit file path fails the start without
+	// connecting to the database first
+	auditor, closeAudit, err := newAuditPublisher(cfg, log)
+	if err != nil {
+		return err
+	}
+	// runs after run has returned, so no handler can publish to a closed file
+	defer closeAudit()
+
 	s, err := newStore(ctx, cfg, log)
 	if err != nil {
 		return err
@@ -62,12 +71,12 @@ func start() error {
 	// runs after run has returned, i.e. after Shutdown drained in-flight requests
 	defer s.close()
 
-	return run(ctx, cfg.serverAddress, newRouter(s, []byte(cfg.key), log), log)
+	return run(ctx, cfg.serverAddress, newRouter(s, []byte(cfg.key), auditor, log), log)
 }
 
 // newRouter wires the handlers. An empty signKey disables the HashSHA256
 // check of requests and the signing of responses.
-func newRouter(s *storage, signKey []byte, log *zap.Logger) http.Handler {
+func newRouter(s *storage, signKey []byte, auditor handler.AuditPublisher, log *zap.Logger) http.Handler {
 	uc := usecase.NewMetricUpdate(s.update)
 	readUC := usecase.NewMetricRead(s.read)
 	r := chi.NewRouter()
@@ -82,10 +91,10 @@ func newRouter(s *storage, signKey []byte, log *zap.Logger) http.Handler {
 	}
 	r.Use(mws...)
 
-	r.Post("/update/", handler.UpdateMetricsJSONHandler(&uc, httpLog))
-	r.Post("/updates/", handler.UpdateMetricsBatchJSONHandler(&uc, httpLog))
+	r.Post("/update/", handler.UpdateMetricsJSONHandler(&uc, auditor, httpLog))
+	r.Post("/updates/", handler.UpdateMetricsBatchJSONHandler(&uc, auditor, httpLog))
 	r.Post("/value/", handler.GetMetricValueJSONHandler(&readUC, httpLog))
-	r.Post("/update/{type}/{name}/{value}", handler.UpdateMetricsHandler(&uc, httpLog))
+	r.Post("/update/{type}/{name}/{value}", handler.UpdateMetricsHandler(&uc, auditor, httpLog))
 	r.Get("/value/{type}/{name}", handler.GetMetricValueHandler(&readUC))
 	r.Get("/", handler.ListMetricsHandler(&readUC))
 	r.Get("/ping", handler.PingHandler(s.db, dbConnectionTimeout, httpLog))

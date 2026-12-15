@@ -27,7 +27,7 @@ func unsetEnv(t *testing.T, key string) {
 
 func unsetAllServerEnv(t *testing.T) {
 	t.Helper()
-	for _, key := range []string{"ADDRESS", "STORE_INTERVAL", "FILE_STORAGE_PATH", "RESTORE", "DATABASE_DSN", "KEY"} {
+	for _, key := range []string{"ADDRESS", "STORE_INTERVAL", "FILE_STORAGE_PATH", "RESTORE", "DATABASE_DSN", "KEY", "AUDIT_FILE", "AUDIT_URL"} {
 		unsetEnv(t, key)
 	}
 }
