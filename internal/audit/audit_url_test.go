@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -91,5 +93,60 @@ func TestHTTPObserver_CancelledContextIsError(t *testing.T) {
 
 	if err := NewHTTPObserver(srv.URL).Notify(ctx, testEvent); err == nil {
 		t.Fatal("expected error for a cancelled context")
+	}
+}
+
+// The default client follows redirects and turns POST into a bodiless GET on
+// 301-303, so a 2xx from the redirect target would pass for a delivery. A
+// redirect must be a delivery error and the target must never be hit.
+func TestHTTPObserver_RedirectIsError(t *testing.T) {
+	statuses := []int{
+		http.StatusMovedPermanently,
+		http.StatusFound,
+		http.StatusSeeOther,
+		http.StatusTemporaryRedirect,
+		http.StatusPermanentRedirect,
+	}
+	for _, status := range statuses {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			var targetHits atomic.Int32
+			mux := http.NewServeMux()
+			mux.HandleFunc("/audit", func(w http.ResponseWriter, r *http.Request) {
+				http.Redirect(w, r, "/elsewhere", status)
+			})
+			mux.HandleFunc("/elsewhere", func(w http.ResponseWriter, _ *http.Request) {
+				targetHits.Add(1)
+				w.WriteHeader(http.StatusOK)
+			})
+			srv := httptest.NewServer(mux)
+			t.Cleanup(srv.Close)
+
+			err := NewHTTPObserver(srv.URL+"/audit").Notify(context.Background(), testEvent)
+
+			if err == nil {
+				t.Fatalf("expected error for redirect %d", status)
+			}
+			if !strings.Contains(err.Error(), "/elsewhere") {
+				t.Fatalf("expected the error to name the redirect target, got %v", err)
+			}
+			if n := targetHits.Load(); n != 0 {
+				t.Fatalf("expected the redirect not to be followed, target got %d requests", n)
+			}
+		})
+	}
+}
+
+// 300 and 304 are 3xx without a Location: not redirects, so they get the
+// plain status error instead of "redirect to \"\"".
+func TestHTTPObserver_NotModifiedIsStatusError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotModified)
+	}))
+	t.Cleanup(srv.Close)
+
+	err := NewHTTPObserver(srv.URL).Notify(context.Background(), testEvent)
+
+	if err == nil || !strings.Contains(err.Error(), "unexpected status 304") {
+		t.Fatalf("expected the plain status error for 304, got %v", err)
 	}
 }

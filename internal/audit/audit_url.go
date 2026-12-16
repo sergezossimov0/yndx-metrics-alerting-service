@@ -17,6 +17,11 @@ import (
 const httpTimeout = 3 * time.Second
 
 // HTTPObserver sends every event to a remote server as a JSON POST body.
+//
+// Redirects are not followed: on 301-303 Go's client would repeat the request
+// as a GET without the body, and a 2xx from that target would pass for a
+// delivery. The event is POSTed only to the configured URL, and a 3xx answer
+// is a delivery error.
 type HTTPObserver struct {
 	url    string
 	client *http.Client
@@ -24,12 +29,19 @@ type HTTPObserver struct {
 
 func NewHTTPObserver(url string) *HTTPObserver {
 	return &HTTPObserver{
-		url:    url,
-		client: &http.Client{Timeout: httpTimeout},
+		url: url,
+		client: &http.Client{
+			Timeout: httpTimeout,
+			// return the 3xx response itself instead of following it
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		},
 	}
 }
 
-// Notify posts the event. A response outside 2xx is an error.
+// Notify posts the event. A response outside 2xx, a redirect included, is an
+// error.
 func (o *HTTPObserver) Notify(ctx context.Context, e Event) error {
 	body, err := json.Marshal(e)
 	if err != nil {
@@ -50,6 +62,13 @@ func (o *HTTPObserver) Notify(ctx context.Context, e Event) error {
 	// drain so the keep-alive connection can be reused
 	_, _ = io.Copy(io.Discard, resp.Body)
 
+	// a 3xx with Location is a redirect (300 and 304 come without one and
+	// fall through to the plain status error below)
+	if loc := resp.Header.Get("Location"); loc != "" && resp.StatusCode >= 300 && resp.StatusCode <= 399 {
+		// name the target so the operator can fix the configured URL
+		return fmt.Errorf("audit http: unexpected redirect %d to %q, redirects are not followed",
+			resp.StatusCode, loc)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return fmt.Errorf("audit http: unexpected status %d", resp.StatusCode)
 	}

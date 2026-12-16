@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -70,7 +71,9 @@ func TestFileObserver_WritesOneJSONLinePerEvent(t *testing.T) {
 	}
 }
 
-// The task requires appending: a restart must not lose earlier records.
+// The task requires appending: a restart must not lose earlier records. The
+// existing file is private (0600), so it is also the case an existing file is
+// accepted.
 func TestFileObserver_AppendsToExistingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "audit.log")
 	existing := marshalEvent(t, Event{TS: 1, Metrics: []string{"Old"}, IPAddress: "1.1.1.1"}) + "\n"
@@ -99,6 +102,45 @@ func TestFileObserver_CreatesFilePrivateToOwner(t *testing.T) {
 	}
 	if perm := info.Mode().Perm(); perm != auditFilePerm {
 		t.Fatalf("expected permissions %o, got %o", auditFilePerm, perm)
+	}
+}
+
+// The mode passed to OpenFile applies only when the file is created. An
+// existing file open to group or others must fail the start instead of
+// exposing client IP addresses, and must be left as it was.
+func TestFileObserver_RejectsExistingFileOpenToOthers(t *testing.T) {
+	for _, perm := range []os.FileMode{0o644, 0o640, 0o604, 0o620, 0o602} {
+		t.Run(perm.String(), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "audit.log")
+			const content = "earlier record\n"
+			if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			// set explicitly: WriteFile's mode is filtered by umask
+			if err := os.Chmod(path, perm); err != nil {
+				t.Fatal(err)
+			}
+
+			o, err := NewFileObserver(path)
+			if err == nil {
+				_ = o.Close()
+				t.Fatalf("expected error for an existing file with mode %o", perm)
+			}
+			if !strings.Contains(err.Error(), "chmod 600") {
+				t.Fatalf("expected the error to say how to fix it, got %v", err)
+			}
+
+			info, err := os.Stat(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := info.Mode().Perm(); got != perm {
+				t.Fatalf("expected the mode to stay %o, got %o", perm, got)
+			}
+			if b, _ := os.ReadFile(path); string(b) != content {
+				t.Fatalf("expected the file to stay unchanged, got %q", b)
+			}
+		})
 	}
 }
 
