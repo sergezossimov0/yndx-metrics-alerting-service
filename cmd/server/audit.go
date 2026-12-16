@@ -21,6 +21,10 @@ const (
 	// loses events with any size, the queue only delays it.
 	auditQueueSize = 256
 	// auditCloseTimeout bounds delivering the queued events on shutdown.
+	// AsyncObserver.Close keeps it even when the receiver ignores
+	// cancellation, so it is a hard bound: the whole shutdown takes at most
+	// shutdownTimeout (in-flight requests) + closing the storage +
+	// auditCloseTimeout, ~10s, in this order (the defers in main).
 	auditCloseTimeout = 5 * time.Second
 )
 

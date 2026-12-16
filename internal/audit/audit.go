@@ -18,6 +18,10 @@ type Event struct {
 }
 
 // Observer is an audit sink that receives every published event.
+//
+// Notify should return soon after ctx is cancelled. This is a recommendation,
+// not something callers may rely on: AsyncObserver keeps its Close deadline
+// even with an observer that ignores ctx.
 type Observer interface {
 	Notify(ctx context.Context, e Event) error
 }
