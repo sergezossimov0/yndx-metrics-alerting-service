@@ -22,21 +22,19 @@ func BenchmarkCompressAgentBatch(b *testing.B) {
 }
 
 // BenchmarkDecompressAgentBatch measures what the server pays per request:
-// NewReader builds a gzip.Reader for every body, then the body is read whole.
+// a reader from the pool, the body read whole, the reader put back.
 func BenchmarkDecompressAgentBatch(b *testing.B) {
 	compressed := benchdata.AgentBatchGzip()
 	b.ReportAllocs()
 	b.SetBytes(int64(len(compressed)))
 	for b.Loop() {
-		zr, err := NewReader(bytes.NewReader(compressed))
+		zr, err := GetReader(bytes.NewReader(compressed))
 		if err != nil {
 			b.Fatal(err)
 		}
 		if _, err := io.ReadAll(zr); err != nil {
 			b.Fatal(err)
 		}
-		if err := zr.Close(); err != nil {
-			b.Fatal(err)
-		}
+		PutReader(zr)
 	}
 }
