@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -190,5 +191,82 @@ func TestReportOnceJSON_DoesNotLogSuccessWhenSendFails(t *testing.T) {
 
 	if n := logs.FilterMessage("metrics batch sent").Len(); n != 0 {
 		t.Fatalf("expected no success entry after a failed send, got %d: %v", n, logs.All())
+	}
+}
+
+// clientTimeoutError returns the error a real http.Client gives when the
+// server does not answer in time. Since Go 1.23 it matches
+// context.DeadlineExceeded, which is why logSendError must not judge by err.
+func clientTimeoutError(t *testing.T) error {
+	t.Helper()
+	release := make(chan struct{})
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-release
+	}))
+	// LIFO: release the handler first, or ts.Close would wait for it forever
+	t.Cleanup(ts.Close)
+	t.Cleanup(func() { close(release) })
+
+	client := &http.Client{Timeout: 20 * time.Millisecond}
+	resp, err := client.Get(ts.URL)
+	if err == nil {
+		resp.Body.Close()
+		t.Fatal("expected a client timeout, got a response")
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("precondition: client timeout must match context.DeadlineExceeded, got %v", err)
+	}
+	// wrapped the way retry.Policy.Do reports exhausted attempts
+	return fmt.Errorf("send metrics batch after 4 attempts: %w", err)
+}
+
+func TestLogSendError_Level(t *testing.T) {
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	expired, cancelExpired := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancelExpired()
+
+	tests := []struct {
+		name string
+		ctx  context.Context
+		err  error
+		want zapcore.Level
+	}{
+		{
+			// a hung server: the error matches DeadlineExceeded, yet it is a failure
+			name: "client timeout while running",
+			ctx:  context.Background(),
+			err:  clientTimeoutError(t),
+			want: zapcore.ErrorLevel,
+		},
+		{
+			name: "shutdown cancelled the send",
+			ctx:  cancelled,
+			err:  errors.Join(errors.New("send metrics batch"), context.Canceled),
+			want: zapcore.DebugLevel,
+		},
+		{
+			// the final flush on shutdown ran out of shutdownFlushTimeout: the batch is lost
+			name: "final flush deadline expired",
+			ctx:  expired,
+			err:  errors.Join(errors.New("send metrics batch"), context.DeadlineExceeded),
+			want: zapcore.ErrorLevel,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			log, logs := newObservedLogger()
+			a := NewAgent("localhost:8080", 2*time.Second, 10*time.Second, &metricStoreMock{}, log)
+
+			a.logSendError(tt.ctx, "send metrics batch error", 3, tt.err)
+
+			entries := logs.FilterMessage("send metrics batch error").All()
+			if len(entries) != 1 {
+				t.Fatalf("expected one entry, got %d: %v", len(entries), logs.All())
+			}
+			if got := entries[0].Level; got != tt.want {
+				t.Fatalf("level = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }

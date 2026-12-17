@@ -30,7 +30,7 @@ func (a *Agent) report(ctx context.Context, send sendFunc) {
 
 	start := time.Now()
 	if err := send(ctx, batch); err != nil {
-		a.logSendError("send metrics batch error", len(batch), err)
+		a.logSendError(ctx, "send metrics batch error", len(batch), err)
 		return
 	}
 
@@ -75,9 +75,15 @@ func (a *Agent) sendSnapshot(ctx context.Context, batch []models.Metrics) error 
 	return nil
 }
 
-// logSendError downgrades errors caused by shutdown: they are expected, not failures.
-func (a *Agent) logSendError(msg string, count int, err error) {
-	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+// logSendError downgrades a failed send to Debug only when the agent is
+// stopping, i.e. its ctx was cancelled: then the failure is expected.
+//
+// The decision is made on ctx, not on err: since Go 1.23 a timeout of
+// http.Client matches context.DeadlineExceeded, so the error itself cannot
+// tell a shutdown from a hung server. An expired deadline of ctx (the final
+// flush on shutdown ran out of time) is an Error too: that batch is lost.
+func (a *Agent) logSendError(ctx context.Context, msg string, count int, err error) {
+	if errors.Is(ctx.Err(), context.Canceled) {
 		a.log.Debug(msg, zap.Int("count", count), zap.Error(err))
 		return
 	}
