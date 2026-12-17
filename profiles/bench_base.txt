@@ -1,0 +1,412 @@
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/cmd/agent	0.274s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/cmd/server
+cpu: Apple M1 Pro
+BenchmarkRouterUpdates/plain-10         	   77418	     15087 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   81357	     14975 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   81774	     14851 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   81637	     14762 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   82374	     16784 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   66856	     15180 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   82005	     14656 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   80454	     14768 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   81632	     14696 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/plain-10         	   81936	     14705 ns/op	   18024 B/op	     143 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42274	     28189 ns/op	   63643 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42198	     28202 ns/op	   63643 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   40179	     29361 ns/op	   63643 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   41290	     28905 ns/op	   63643 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42636	     28335 ns/op	   63644 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   41612	     28351 ns/op	   63644 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42492	     28158 ns/op	   63644 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42697	     30306 ns/op	   63644 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   41996	     28734 ns/op	   63643 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip-10          	   42372	     28151 ns/op	   63644 B/op	     155 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37494	     32698 ns/op	   69777 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   36597	     32411 ns/op	   69777 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37695	     32080 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37825	     32822 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   36936	     32595 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   36936	     32387 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37003	     32521 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37011	     32491 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   37147	     33331 ns/op	   69777 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key-10      	   35330	     33134 ns/op	   69778 B/op	     185 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   27361	     43319 ns/op	   70369 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28030	     42690 ns/op	   70370 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   27933	     42835 ns/op	   70368 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28324	     42529 ns/op	   70370 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   27872	     42735 ns/op	   70371 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28230	     42623 ns/op	   70370 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   27714	     42592 ns/op	   70371 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28574	     42245 ns/op	   70370 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28468	     42111 ns/op	   70371 B/op	     187 allocs/op
+BenchmarkRouterUpdates/gzip+key+audit-10         	   28674	     42110 ns/op	   70368 B/op	     187 allocs/op
+BenchmarkRouterList/plain-10                     	   76365	     15722 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74548	     15836 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   76402	     15830 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74941	     15933 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74898	     16138 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74936	     15929 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74659	     15994 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   76741	     15930 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   74515	     15875 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/plain-10                     	   76213	     15903 ns/op	   19740 B/op	     205 allocs/op
+BenchmarkRouterList/gzip-10                      	   36606	     32683 ns/op	   22329 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36667	     32955 ns/op	   22884 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36262	     32752 ns/op	   22868 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36122	     33514 ns/op	   23423 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36048	     33282 ns/op	   22896 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36276	     33257 ns/op	   23534 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   34954	     33869 ns/op	   23705 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36045	     33256 ns/op	   23501 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36387	     33334 ns/op	   23482 B/op	     208 allocs/op
+BenchmarkRouterList/gzip-10                      	   36049	     33192 ns/op	   23565 B/op	     208 allocs/op
+BenchmarkRouterValue-10                          	  444472	      2986 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  430842	      2793 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  423508	      2802 ns/op	    8328 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  410548	      2805 ns/op	    8328 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  410466	      2997 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  363444	      2866 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  436243	      2786 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  456954	      2885 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  414328	      2820 ns/op	    8327 B/op	      36 allocs/op
+BenchmarkRouterValue-10                          	  401889	      2795 ns/op	    8327 B/op	      36 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/cmd/server	84.802s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/agent
+cpu: Apple M1 Pro
+BenchmarkCollectOnce-10      	   43233	     27446 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44091	     29417 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   43198	     27422 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44154	     27535 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44306	     26964 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44036	     26976 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44188	     27071 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44366	     27440 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44451	     27405 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkCollectOnce-10      	   44481	     28087 ns/op	    3224 B/op	      33 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   14317	     81837 ns/op	   33364 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   15206	     78673 ns/op	   30777 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   14844	     80661 ns/op	   34336 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   14985	     80645 ns/op	   33780 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   15032	     79602 ns/op	   29696 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   15057	     79536 ns/op	   30834 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   15252	     78740 ns/op	   27792 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   14796	     80938 ns/op	   35743 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   15087	     79535 ns/op	   31528 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/no_key-10         	   14902	     82100 ns/op	   34943 B/op	     100 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14098	     85190 ns/op	   35652 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14608	     82802 ns/op	   36667 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14454	     82650 ns/op	   37120 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14349	     83305 ns/op	   33835 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14482	     83079 ns/op	   36884 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14588	     82582 ns/op	   35709 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14644	     82202 ns/op	   38701 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14674	     82101 ns/op	   35722 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14721	     81930 ns/op	   33849 B/op	     112 allocs/op
+BenchmarkSendBatchJSON/key-10            	   14461	     82409 ns/op	   35586 B/op	     112 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/agent	36.676s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit
+cpu: Apple M1 Pro
+BenchmarkFileObserverNotify-10    	  176914	      6665 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  186309	      6506 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  177582	      6546 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  178392	      6589 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  179556	      6478 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  179924	      6567 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  175006	      6532 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  183208	      6546 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  178771	      6548 ns/op	     528 B/op	       2 allocs/op
+BenchmarkFileObserverNotify-10    	  190838	      6530 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72643437	        16.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72849610	        16.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72435882	        16.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72691477	        16.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72259590	        16.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72866566	        16.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72826028	        16.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72663596	        16.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72798230	        16.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/no_observers-10         	72932996	        16.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPublisherPublish/file-10                 	  181246	      6689 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  180205	      6852 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  182364	      6558 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  177357	      6592 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  177772	      6585 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  189734	      6552 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  193152	      6562 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  188673	      6784 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  182527	      6490 ns/op	     528 B/op	       2 allocs/op
+BenchmarkPublisherPublish/file-10                 	  178069	      6531 ns/op	     528 B/op	       2 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit	36.296s
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata	0.217s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress
+cpu: Apple M1 Pro
+BenchmarkCompressAgentBatch-10      	   72312	     16672 ns/op	 113.91 MB/s	    1955 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   71738	     16579 ns/op	 114.55 MB/s	    2006 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72859	     16523 ns/op	 114.93 MB/s	    1954 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72445	     16623 ns/op	 114.24 MB/s	    1971 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72454	     16514 ns/op	 115.00 MB/s	    1988 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   73050	     16537 ns/op	 114.83 MB/s	    2053 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72614	     16506 ns/op	 115.05 MB/s	    1938 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72855	     16521 ns/op	 114.95 MB/s	    1921 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72774	     16510 ns/op	 115.02 MB/s	    2004 B/op	       5 allocs/op
+BenchmarkCompressAgentBatch-10      	   72198	     16565 ns/op	 114.64 MB/s	    2005 B/op	       5 allocs/op
+BenchmarkDecompressAgentBatch-10    	   97657	     12280 ns/op	  45.93 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   95911	     12228 ns/op	  46.12 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   95128	     12238 ns/op	  46.09 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   99447	     12284 ns/op	  45.91 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   97803	     12197 ns/op	  46.24 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   97492	     12299 ns/op	  45.86 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   94903	     12269 ns/op	  45.97 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   96808	     12233 ns/op	  46.11 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   96877	     12295 ns/op	  45.87 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkDecompressAgentBatch-10    	   98096	     12301 ns/op	  45.85 MB/s	   45904 B/op	      12 allocs/op
+BenchmarkCompress-10                	  339318	      3549 ns/op	     261 B/op	       3 allocs/op
+BenchmarkCompress-10                	  339237	      3549 ns/op	     250 B/op	       3 allocs/op
+BenchmarkCompress-10                	  336781	      3551 ns/op	     247 B/op	       3 allocs/op
+BenchmarkCompress-10                	  339696	      3543 ns/op	     247 B/op	       3 allocs/op
+BenchmarkCompress-10                	  339013	      3550 ns/op	     257 B/op	       3 allocs/op
+BenchmarkCompress-10                	  340630	      3540 ns/op	     261 B/op	       3 allocs/op
+BenchmarkCompress-10                	  340344	      3543 ns/op	     247 B/op	       3 allocs/op
+BenchmarkCompress-10                	  338847	      3536 ns/op	     250 B/op	       3 allocs/op
+BenchmarkCompress-10                	  339235	      3543 ns/op	     250 B/op	       3 allocs/op
+BenchmarkCompress-10                	  337344	      3542 ns/op	     254 B/op	       3 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress	36.145s
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config	0.196s
+?   	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config/db	[no test files]
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/handler	0.245s
+?   	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/logger	[no test files]
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model
+cpu: Apple M1 Pro
+BenchmarkMetricsListMarshal/n=1-10  	 6425672	       181.0 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6619315	       180.1 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6677155	       179.4 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6725974	       179.4 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6630494	       180.8 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6643850	       182.3 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6607201	       180.3 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6622090	       180.1 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6719139	       180.2 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=1-10  	 6693180	       180.6 ns/op	     264 B/op	       3 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  318150	      3778 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  320289	      3783 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  321450	      3804 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  316296	      3776 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  314298	      3800 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  321274	      3788 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  318265	      3796 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  307978	      3812 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  316497	      3793 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=33-10 	  313284	      3812 ns/op	    2810 B/op	       8 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24184	     49542 ns/op	   33887 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   23775	     50738 ns/op	   33891 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24182	     49596 ns/op	   33897 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24255	     49487 ns/op	   33878 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24277	     49534 ns/op	   33900 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24207	     49653 ns/op	   33890 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24201	     49586 ns/op	   33897 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24229	     49483 ns/op	   33896 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24194	     49508 ns/op	   33897 B/op	      12 allocs/op
+BenchmarkMetricsListMarshal/n=500-10         	   24195	     49762 ns/op	   33900 B/op	      12 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4333734	       277.8 ns/op	 197.96 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4350182	       277.3 ns/op	 198.35 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4313582	       279.2 ns/op	 196.98 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4355319	       277.1 ns/op	 198.50 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4331536	       277.2 ns/op	 198.42 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4344600	       276.5 ns/op	 198.95 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4337366	       276.8 ns/op	 198.67 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4326249	       276.9 ns/op	 198.61 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4342774	       277.1 ns/op	 198.46 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=1-10         	 4289635	       278.8 ns/op	 197.26 MB/s	      88 B/op	       4 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130690	      9238 ns/op	 205.56 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130866	      9250 ns/op	 205.30 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  127906	      9250 ns/op	 205.30 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130362	      9238 ns/op	 205.57 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  129543	      9237 ns/op	 205.59 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130641	      9226 ns/op	 205.84 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130579	      9313 ns/op	 203.91 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130741	      9234 ns/op	 205.66 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  130725	      9224 ns/op	 205.87 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=33-10        	  128331	      9253 ns/op	 205.22 MB/s	    5312 B/op	     105 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8755	    136240 ns/op	 212.29 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8922	    136141 ns/op	 212.44 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8869	    136137 ns/op	 212.45 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8769	    136077 ns/op	 212.54 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8715	    136162 ns/op	 212.41 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8859	    136091 ns/op	 212.52 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8870	    136155 ns/op	 212.42 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8928	    136170 ns/op	 212.40 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8906	    136434 ns/op	 211.98 MB/s	   92560 B/op	    1510 allocs/op
+BenchmarkMetricsListUnmarshal/n=500-10       	    8817	    136518 ns/op	 211.86 MB/s	   92560 B/op	    1510 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model	72.315s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository
+cpu: Apple M1 Pro
+BenchmarkMemStorageUpdateBatch-10    	 2678878	       443.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2723084	       440.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2709997	       443.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2718340	       441.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2721186	       440.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2723218	       440.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2715414	       442.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2722820	       440.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2723912	       440.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageUpdateBatch-10    	 2723948	       440.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorageList/gauges-10    	  446140	      2631 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  460419	      2625 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  449798	      2670 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  460506	      2629 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  459463	      2637 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  430444	      2630 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  462922	      2627 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  464959	      2626 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  465171	      2624 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/gauges-10    	  464744	      2628 ns/op	    3464 B/op	       9 allocs/op
+BenchmarkMemStorageList/counters-10  	 9315148	       128.4 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9415056	       128.2 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9405884	       128.2 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9357217	       128.4 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9108112	       131.3 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9308055	       129.3 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9169836	       128.8 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9349832	       128.4 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9423889	       127.7 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageList/counters-10  	 9420849	       128.5 ns/op	     256 B/op	       2 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1278825	       938.8 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1268626	       945.8 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1293026	       928.9 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1263052	       949.6 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1271629	       943.9 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1286523	       934.5 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1294356	       926.6 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1274122	       941.9 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1302872	       920.9 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorageSnapshot-10       	 1281855	       937.5 ns/op	    2568 B/op	      34 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5698585	       207.7 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5732935	       207.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5856458	       207.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5761717	       207.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5830634	       204.8 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5682931	       202.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5859472	       209.4 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5836131	       202.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5858785	       207.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=100%-10   	 5887729	       203.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6234048	       190.4 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6143101	       193.8 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6139951	       194.5 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6205807	       196.0 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6261523	       197.4 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6202730	       196.1 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6197563	       196.7 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6284124	       194.7 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6142348	       195.4 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=50%-10    	 6168307	       192.1 ns/op	       4 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6710936	       178.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6721182	       181.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6526630	       181.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6615448	       180.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6538149	       182.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6674373	       181.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6694155	       180.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6724843	       179.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6625930	       184.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=10%-10    	 6581545	       183.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6638968	       179.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6751453	       178.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6662953	       183.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6434000	       182.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6763951	       177.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6710305	       178.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6603589	       183.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6530371	       178.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6544278	       179.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMemStorage/writes=1%-10     	 6496032	       182.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     238	   5724839 ns/op	    3040 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     202	   5973334 ns/op	    3044 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     205	   5933092 ns/op	    3044 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     198	   6003931 ns/op	    3037 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     186	   6334361 ns/op	    3031 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     188	   6372260 ns/op	    3039 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     199	   5885301 ns/op	    3037 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     214	   5795511 ns/op	    3036 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     208	   5698196 ns/op	    3051 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/atomic-10         	     207	   5978882 ns/op	    3044 B/op	      20 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   19592	     63789 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   18613	     64655 ns/op	    2228 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   19230	     62282 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   19363	     61055 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   18640	     68096 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   16276	     72759 ns/op	    2228 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   16557	     71098 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   16708	     71086 ns/op	    2227 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   17037	     69582 ns/op	    2228 B/op	      11 allocs/op
+BenchmarkSaveSnapshotToFile/direct_WriteFile_(old)-10         	   16822	     70246 ns/op	    2227 B/op	      11 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository	128.386s
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry	0.477s
+?   	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/service	[no test files]
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature
+cpu: Apple M1 Pro
+BenchmarkSum-10       	  871641	      1347 ns/op	1410.16 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  893931	      1345 ns/op	1411.94 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  895224	      1347 ns/op	1409.49 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  909514	      1346 ns/op	1410.77 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  899190	      1339 ns/op	1418.74 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  904558	      1347 ns/op	1410.19 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  899535	      1345 ns/op	1412.21 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  865990	      1363 ns/op	1393.61 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  908187	      1339 ns/op	1418.23 MB/s	     608 B/op	       8 allocs/op
+BenchmarkSum-10       	  906152	      1343 ns/op	1413.86 MB/s	     608 B/op	       8 allocs/op
+BenchmarkVerify-10    	  896014	      1347 ns/op	1409.65 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  891403	      1364 ns/op	1392.15 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  865790	      1367 ns/op	1389.54 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  894962	      1354 ns/op	1403.01 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  898626	      1356 ns/op	1400.73 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  889934	      1352 ns/op	1405.04 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  884530	      1353 ns/op	1403.27 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  898210	      1354 ns/op	1402.82 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  899619	      1353 ns/op	1403.81 MB/s	     560 B/op	       7 allocs/op
+BenchmarkVerify-10    	  895580	      1350 ns/op	1406.83 MB/s	     560 B/op	       7 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature	24.456s
+goos: darwin
+goarch: arm64
+pkg: github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase
+cpu: Apple M1 Pro
+BenchmarkUpdateMetrics-10    	 2657480	       446.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2717209	       441.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2702908	       443.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2709668	       442.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2712499	       442.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2715654	       441.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2718081	       442.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2718238	       441.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2710689	       442.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUpdateMetrics-10    	 2717893	       441.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase	12.347s
+?   	github.com/sergezossimov0/yndx-metrics-alerting-service.git/migrations	[no test files]
