@@ -3,7 +3,10 @@ package benchdata
 import (
 	"bytes"
 	"compress/gzip"
+	"flag"
 	"io"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/mailru/easyjson"
@@ -81,5 +84,30 @@ func TestAgentBatchGzip_RoundTrip(t *testing.T) {
 	}
 	if len(got) != AgentBatchSize {
 		t.Fatalf("expected %d metrics after round trip, got %d", AgentBatchSize, len(got))
+	}
+}
+
+// loadBatchFile is the body scripts/profile-load.sh sends to POST /updates/.
+var loadBatchFile = filepath.Join("..", "..", "profiles", "load", "batch.json")
+
+var update = flag.Bool("update", false, "rewrite profiles/load/batch.json from AgentBatchJSON")
+
+// The load scenario and the benchmarks must measure the same body. After a
+// change of AgentBatch, regenerate the file:
+//
+//	go test ./internal/benchdata -run TestLoadBatchFile -update
+func TestLoadBatchFile_MatchesAgentBatch(t *testing.T) {
+	want := AgentBatchJSON()
+	if *update {
+		if err := os.WriteFile(loadBatchFile, want, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := os.ReadFile(loadBatchFile)
+	if err != nil {
+		t.Fatalf("read %s: %v (regenerate with -update)", loadBatchFile, err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("%s differs from AgentBatchJSON; regenerate with -update", loadBatchFile)
 	}
 }
