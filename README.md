@@ -72,7 +72,7 @@ git fetch template && git checkout template/v2 .github
 - подпись данных при заданном `KEY`: запрос с неверным `HashSHA256` отклоняется с `400`, каждый ответ получает свой `HashSHA256`;
 - периодическое (или синхронное при `STORE_INTERVAL=0`) сохранение метрик на диск и их восстановление при старте. Каждое сохранение пишется в лог сообщением `persisted metrics snapshot` на уровне `Debug`: при `STORE_INTERVAL=0` оно происходит после каждого обновления и на уровне `Info` забило бы лог. Чтобы видеть эти сообщения, запустите сервер с `LOG_LEVEL=DEBUG`;
 - аудит принятых метрик в файл и/или на удалённый сервер при заданных `AUDIT_FILE` / `AUDIT_URL` (подробнее — в разделе [Аудит](#аудит-паттерн-наблюдатель));
-- проверка соединения с базой — `GET /ping`: `200 OK`, если PostgreSQL доступна, `500 Internal Server Error` — если нет или если DSN не задан. На каждый запрос отводится 2 секунды (`pingTimeout`).
+- проверка соединения с базой — `GET /ping`: `200 OK`, если PostgreSQL доступна, `500 Internal Server Error` — если нет или если DSN не задан. На каждый запрос отводится 2 секунды (`dbConnectionTimeout` в `cmd/server/main.go`).
 
 ### Приём метрик батчами (`POST /updates/`)
 
@@ -235,10 +235,10 @@ CLI принимает DSN только в виде URL (`postgres://...`), фо
 Каждый завершённый отчёт пишется в лог на уровне `Info`:
 
 ```json
-{"level":"info","msg":"metrics batch sent","component":"agent","server":"http://localhost:8080","count":29,"duration":0.0031}
+{"level":"info","msg":"metrics batch sent","component":"agent","server":"http://localhost:8080","count":39,"duration":0.0031}
 ```
 
-- `count` — сколько метрик было в снапшоте (батче);
+- `count` — сколько метрик было в снапшоте (батче): 28 gauge (runtime-метрики и `RandomValue`) и счётчик `PollCount`, а после первого опроса системных метрик ещё `TotalMemory`, `FreeMemory` и по одной `CPUutilizationN` на ядро (в примере — 8 ядер);
 - `duration` — время отчёта в секундах **вместе с повторами и паузами**. Если значение заметно больше миллисекунд (например, 1–9 с), 
 сервер отвечал не с первой попытки — подробности в предупреждениях `send failed, retrying` перед этой записью.
 
@@ -353,7 +353,7 @@ r.Use(handler.WithLogging(httpLog), handler.CompressionHandler(httpLog), handler
 
 ```bash
 BODY='[{"id":"Alloc","type":"gauge","value":1.5}]'
-SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$KEY" -r | cut -d' ' -f1)
+SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$KEY" -binary | base64)   # base64, не hex
 curl -i -H 'Content-Type: application/json' -H "HashSHA256: $SIG" -d "$BODY" localhost:8080/updates/
 ```
 
@@ -436,7 +436,7 @@ HTTP-приёмник обёрнут в **`AsyncObserver`**: `Notify` тольк
        handler.WithBodyLimit(maxRequestBodySize), handler.WithSignature(signKey, httpLog))
    ```
 
-2. Лимит — константа `maxRequestBodySize = 1 << 20` (1 МиБ) в `cmd/server`. Батч агента из 29 метрик занимает
+2. Лимит — константа `maxRequestBodySize = 1 << 20` (1 МиБ) в `cmd/server`. Батч агента (около 40 метрик) занимает
    около 2 КБ, запас в ~500 раз. Открытый вопрос: константа или флаг.
 3. При превышении отвечать `413 Request Entity Too Large`, а не общим `400`:
    - `WithSignature`: если `io.ReadAll` вернул `*http.MaxBytesError` — `413`, иначе `400`, как сейчас;
@@ -596,4 +596,4 @@ govulncheck -mode=binary bin/server
 govulncheck -mode=binary bin/agent
 ```
 
-Последнее обновление по безопасности: `golang.org/x/text` поднят с v0.31.0 до v0.42.0 из-за [GO-2026-5970](https://pkg.go.dev/vuln/GO-2026-5970) (в GoLand/Mend — CVE-2026-56852). Это бесконечный цикл на некорректных входных данных, то есть отказ в обслуживании; исправлено в v0.39.0. Пакет приходит косвенно, через `pgx` (нормализация строк при SCRAM-аутентификации), а уязвимые функции попадали в оба бинарника. Вместе с ним `golang.org/x/sync` обновился до v0.23.0, а директива в `go.mod` записалась полной версией `go 1.26.0`. После обновления `govulncheck` уязвимостей не находит.
+Последнее обновление по безопасности: `golang.org/x/text` поднят с v0.31.0 до v0.42.0 из-за [GO-2026-5970](https://pkg.go.dev/vuln/GO-2026-5970) (в GoLand/Mend — CVE-2026-56852). Это бесконечный цикл на некорректных входных данных, то есть отказ в обслуживании; исправлено в v0.39.0. Пакет приходит косвенно, через `pgx` (нормализация строк при SCRAM-аутентификации), а уязвимые функции попадали в оба бинарника. Вместе с ним `golang.org/x/sync` обновился до v0.23.0, а директива в `go.mod` записалась полной версией `go 1.26.0`. После обновления `govulncheck` уязвимостей не находит. Позже, при общем обновлении зависимостей в инкременте 16, `x/text` поднят до v0.45.0, а `x/sync` — до v0.25.0; `x/sync` теперь прямая зависимость (`errgroup` в агенте).
