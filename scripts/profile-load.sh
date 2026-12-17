@@ -54,7 +54,10 @@ fail() {
 }
 
 echo "==> build"
-go build -o bin/server ./cmd/server
+# The profiles are committed, so they must not carry paths of the build
+# machine: -trimpath strips the source paths, and the binary lives in the
+# temporary directory, since the profile records its location.
+go build -trimpath -o "$work/server" ./cmd/server
 
 echo "==> request bodies"
 gzip -1 -n -c "$body" >"$work/batch.json.gz"
@@ -70,7 +73,7 @@ env -u ADDRESS -u STORE_INTERVAL -u FILE_STORAGE_PATH -u RESTORE -u DATABASE_DSN
 	ADDRESS="$addr" PPROF_ADDRESS="$pprof_addr" KEY="$key" \
 	STORE_INTERVAL=300 RESTORE=false FILE_STORAGE_PATH="$work/metrics.json" \
 	AUDIT_FILE="$work/audit.log" LOG_LEVEL=INFO \
-	./bin/server >"$work/server.log" 2>&1 &
+	"$work/server" >"$work/server.log" 2>&1 &
 server_pid=$!
 
 up=

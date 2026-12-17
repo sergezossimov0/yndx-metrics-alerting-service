@@ -1,0 +1,62 @@
+# profile-load.sh base: 2026-12-17T17:04:15Z, go version go1.26.11 darwin/arm64
+
+## ab_updates
+Document Path:          /updates/
+Concurrency Level:      50
+Complete requests:      20000
+Failed requests:        0
+Requests per second:    27220.85 [#/sec] (mean)
+Time per request:       1.837 [ms] (mean)
+Time per request:       0.037 [ms] (mean, across all concurrent requests)
+Transfer rate:          4917.83 [Kbytes/sec] received
+Percentage of the requests served within a certain time (ms)
+  50%      1
+  66%      2
+  75%      2
+  80%      3
+  90%      3
+  95%      5
+  98%     10
+  99%     13
+ 100%     24 (longest request)
+
+## ab_list
+Document Path:          /
+Concurrency Level:      10
+Complete requests:      5000
+Failed requests:        3955
+   (Connect: 0, Receive: 0, Length: 3955, Exceptions: 0)
+Requests per second:    20502.98 [#/sec] (mean)
+Time per request:       0.488 [ms] (mean)
+Time per request:       0.049 [ms] (mean, across all concurrent requests)
+Transfer rate:          15319.45 [Kbytes/sec] received
+Percentage of the requests served within a certain time (ms)
+  50%      0
+  66%      0
+  75%      0
+  80%      1
+  90%      1
+  95%      1
+  98%      2
+  99%      3
+ 100%     15 (longest request)
+
+## ab_value
+Document Path:          /value/
+Concurrency Level:      10
+Complete requests:      5000
+Failed requests:        0
+Requests per second:    18092.21 [#/sec] (mean)
+Time per request:       0.553 [ms] (mean)
+Time per request:       0.055 [ms] (mean, across all concurrent requests)
+Transfer rate:          4346.37 [Kbytes/sec] received
+Percentage of the requests served within a certain time (ms)
+  50%      0
+  66%      0
+  75%      0
+  80%      1
+  90%      1
+  95%      2
+  98%      3
+  99%      5
+ 100%     17 (longest request)
