@@ -95,8 +95,9 @@ post_updates() { # n c out
 
 # check_ab out: every request answered 2xx, no connection or receive errors.
 # ab also counts as failed a response whose length differs from the first
-# one ("Length"); GET / lists metrics in map order, so the size of its gzip
-# body varies from response to response. That is not an error.
+# one ("Length"); GET / shows PollCount, which every POST /updates/ raises,
+# so the page, and even more the size of its gzip body, changes from response
+# to response. That is not an error.
 check_ab() {
 	grep -q '^Complete requests:' "$1" || fail "no ab result in $1"
 	if ! grep -Eq '^Failed requests: +0$' "$1"; then
