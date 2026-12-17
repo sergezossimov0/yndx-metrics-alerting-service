@@ -17,6 +17,7 @@ import (
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/logger"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase"
 	"go.uber.org/zap"
+	"golang.org/x/sync/errgroup"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -71,7 +72,20 @@ func start() error {
 	// runs after run has returned, i.e. after Shutdown drained in-flight requests
 	defer s.close()
 
-	return run(ctx, cfg.serverAddress, newRouter(s, []byte(cfg.key), auditor, log), log)
+	// The servers share one context: SIGTERM stops both, and a failure of
+	// either (e.g. the pprof port is taken) stops the other, so a profiling
+	// listener that was asked for and did not start is not missed.
+	g, gctx := errgroup.WithContext(ctx)
+	g.Go(func() error {
+		return run(gctx, cfg.serverAddress, newRouter(s, []byte(cfg.key), auditor, log), log)
+	})
+	if cfg.pprofAddress != "" {
+		pprofLog := log.With(zap.String("component", "pprof"))
+		g.Go(func() error {
+			return run(gctx, cfg.pprofAddress, newPprofHandler(), pprofLog)
+		})
+	}
+	return g.Wait()
 }
 
 // newRouter wires the handlers. An empty signKey disables the HashSHA256
