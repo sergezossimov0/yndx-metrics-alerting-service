@@ -2,7 +2,6 @@ package handler
 
 import (
 	"bytes"
-	"io"
 	"net/http"
 
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
@@ -43,12 +42,16 @@ func serveVerified(h http.Handler, key []byte, log *zap.Logger, w http.ResponseW
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
+	// the buffer goes back to the pool once the handler has returned: by then
+	// the handler has decoded the body, and decoding copies what it keeps
+	buf := getBodyBuffer()
+	defer putBodyBuffer(buf)
+	if _, err := buf.ReadFrom(r.Body); err != nil {
 		log.Warn("read request body error", zap.String("uri", r.RequestURI), zap.Error(err))
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
+	body := buf.Bytes()
 	if !signature.Verify(body, key, sig) {
 		// the signature itself is not logged: it is of no use for debugging
 		// without the key, and the log is not the place for it
@@ -57,8 +60,9 @@ func serveVerified(h http.Handler, key []byte, log *zap.Logger, w http.ResponseW
 		return
 	}
 
-	// the body has been read; give the handler a fresh reader over the same bytes
-	r.Body = io.NopCloser(bytes.NewReader(body))
+	// the body has been read; give the handler a reader over the same bytes,
+	// which readBody recognizes and takes without reading it again
+	r.Body = newVerifiedBody(body)
 	h.ServeHTTP(w, r)
 }
 

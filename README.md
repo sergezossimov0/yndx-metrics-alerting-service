@@ -458,9 +458,9 @@ go tool pprof -top -sample_index=alloc_space heap.pprof
 > **Статус:** не исправлено, отложено. Найдено код-ревью после Increment 14.
 
 **Проблема.** Сервер читает тело запроса целиком и без ограничения размера:
-- `WithSignature` — `io.ReadAll(r.Body)` перед сравнением подписи (`internal/handler/handler_signature.go`);
-- JSON-хендлеры — `easyjson.UnmarshalFromReader`, который внутри тоже читает всё тело
-  (`internal/handler/handler_update.go`, `internal/handler/handler_value.go`).
+- `WithSignature` — читает тело в буфер из пула перед сравнением подписи (`internal/handler/handler_signature.go`);
+- JSON-хендлеры — `decodeBody` → `readBody`, который тоже читает всё тело в буфер из пула
+  (`internal/handler/body.go`). Буферы крупнее 64 КиБ в пул не возвращаются, но сам запрос это не ограничивает.
 
 Нигде не используется `http.MaxBytesReader`. Опаснее всего gzip-бомба: около 1 МБ сжатых данных распаковывается
 в гигабайты, `CompressionHandler` отдаёт распакованный поток дальше, и сервер падает по нехватке памяти.
@@ -480,7 +480,7 @@ go tool pprof -top -sample_index=alloc_space heap.pprof
 2. Лимит — константа `maxRequestBodySize = 1 << 20` (1 МиБ) в `cmd/server`. Батч агента (около 40 метрик) занимает
    около 2 КБ, запас в ~500 раз. Открытый вопрос: константа или флаг.
 3. При превышении отвечать `413 Request Entity Too Large`, а не общим `400`:
-   - `WithSignature`: если `io.ReadAll` вернул `*http.MaxBytesError` — `413`, иначе `400`, как сейчас;
+   - `WithSignature`: если чтение тела вернуло `*http.MaxBytesError` — `413`, иначе `400`, как сейчас;
    - JSON-хендлеры: та же проверка через общий хелпер перед текущим `400 invalid JSON body`.
      Открытый вопрос: добавлять ли это в хендлеры (без этого они ответят `400`, что тоже безопасно).
 4. Тесты:

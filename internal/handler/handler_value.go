@@ -44,7 +44,7 @@ func GetMetricValueJSONHandler(reader MetricReader, log *zap.Logger) http.Handle
 		}
 
 		var req models.Metrics
-		if err := easyjson.UnmarshalFromReader(r.Body, &req); err != nil {
+		if err := decodeBody(r, &req); err != nil {
 			// client error: not logged, the access log already records the 400
 			http.Error(w, msgInvalidJSONBody, http.StatusBadRequest)
 			return
