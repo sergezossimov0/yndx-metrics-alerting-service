@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase"
@@ -30,10 +31,10 @@ func newTestHandlerWithLogger(log *zap.Logger) (http.Handler, *repository.MemSto
 	uc := usecase.NewMetricUpdate(store)
 	readUC := usecase.NewMetricRead(store)
 	r := chi.NewRouter()
-	r.Post("/update/", UpdateMetricsJSONHandler(&uc, log))
-	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&uc, log))
+	r.Post("/update/", UpdateMetricsJSONHandler(&uc, audit.NewPublisher(zap.NewNop()), log))
+	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&uc, audit.NewPublisher(zap.NewNop()), log))
 	r.Post("/value/", GetMetricValueJSONHandler(&readUC, log))
-	r.Post("/update/{type}/{name}/{value}", UpdateMetricsHandler(&uc, log))
+	r.Post("/update/{type}/{name}/{value}", UpdateMetricsHandler(&uc, audit.NewPublisher(zap.NewNop()), log))
 	r.Get("/value/{type}/{name}", GetMetricValueHandler(&readUC))
 	r.Get("/", ListMetricsHandler(&readUC))
 	return r, store
@@ -309,7 +310,7 @@ func (m *metricUpdaterMock) UpdateMetric(_ context.Context, _ *models.Metrics) e
 func TestUpdateMetricsJSONHandler_ReturnsInternalServerErrorWhenUpdaterFails(t *testing.T) {
 	updater := &metricUpdaterMock{err: errors.New("store unavailable")}
 	r := chi.NewRouter()
-	r.Post("/update/", UpdateMetricsJSONHandler(updater, zap.NewNop()))
+	r.Post("/update/", UpdateMetricsJSONHandler(updater, audit.NewPublisher(zap.NewNop()), zap.NewNop()))
 
 	value := 1.0
 	raw, _ := json.Marshal(&models.Metrics{ID: "Alloc", MType: models.Gauge, Value: &value})
@@ -352,7 +353,7 @@ func TestUpdateMetricsBatchJSONHandler_AcceptsGzipBody(t *testing.T) {
 	uc := usecase.NewMetricUpdate(store)
 	r := chi.NewRouter()
 	r.Use(CompressionHandler(zap.NewNop()))
-	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&uc, zap.NewNop()))
+	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&uc, audit.NewPublisher(zap.NewNop()), zap.NewNop()))
 
 	g := 2.5
 	raw, _ := json.Marshal([]models.Metrics{{ID: "Alloc", MType: models.Gauge, Value: &g}})
@@ -460,7 +461,7 @@ func (m *metricBatchUpdaterMock) UpdateMetrics(_ context.Context, _ []models.Met
 
 func TestUpdateMetricsBatchJSONHandler_ReturnsInternalServerErrorWhenUpdaterFails(t *testing.T) {
 	r := chi.NewRouter()
-	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&metricBatchUpdaterMock{err: errors.New("store unavailable")}, zap.NewNop()))
+	r.Post("/updates/", UpdateMetricsBatchJSONHandler(&metricBatchUpdaterMock{err: errors.New("store unavailable")}, audit.NewPublisher(zap.NewNop()), zap.NewNop()))
 
 	value := 1.0
 	raw, _ := json.Marshal([]models.Metrics{{ID: "Alloc", MType: models.Gauge, Value: &value}})

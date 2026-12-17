@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
@@ -17,6 +18,8 @@ type serverConfig struct {
 	restore         bool
 	dbConnection    string
 	key             string // empty disables signing
+	auditFile       string // empty disables the file audit sink
+	auditURL        string // empty disables the HTTP audit sink
 }
 
 // ---- resolveConfig reads configuration from command line arguments and environment variables.
@@ -45,6 +48,9 @@ func resolveConfig() (*serverConfig, error) {
 	fs.StringVar(&cfg.dbConnection, "d", "", "database connection string (DSN)")
 	fs.StringVar(&cfg.key, "k", "", "key for checking request and signing response bodies (HashSHA256 header)")
 
+	fs.StringVar(&cfg.auditFile, "audit-file", "", "file to append audit events to (empty disables)")
+	fs.StringVar(&cfg.auditURL, "audit-url", "", "URL to POST audit events to (empty disables)")
+
 	if err := fs.Parse(config.NormalizeHelpArg(os.Args[1:])); err != nil {
 		return nil, err
 	}
@@ -52,7 +58,25 @@ func resolveConfig() (*serverConfig, error) {
 	if err := applyEnv(cfg); err != nil {
 		return nil, err
 	}
+
+	if err := validateAuditURL(cfg.auditURL); err != nil {
+		return nil, err
+	}
 	return cfg, nil
+}
+
+// validateAuditURL accepts an empty value (the HTTP audit sink is disabled)
+// or an absolute http(s) URL with a host. A bad URL fails the startup instead
+// of every audit POST failing at runtime.
+func validateAuditURL(raw string) error {
+	if raw == "" {
+		return nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return fmt.Errorf("invalid audit URL %q: want an absolute http(s) URL", raw)
+	}
+	return nil
 }
 
 // applyEnv overrides flag values with environment variables.
@@ -88,5 +112,14 @@ func applyEnv(cfg *serverConfig) error {
 	if v, ok := os.LookupEnv("KEY"); ok && v != "" {
 		cfg.key = v
 	}
+
+	if v, ok := os.LookupEnv("AUDIT_FILE"); ok && v != "" {
+		cfg.auditFile = v
+	}
+
+	if v, ok := os.LookupEnv("AUDIT_URL"); ok && v != "" {
+		cfg.auditURL = v
+	}
+
 	return nil
 }

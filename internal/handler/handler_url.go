@@ -17,7 +17,7 @@ import (
 //   GET  /value/{type}/{name}
 
 // UpdateMetricsHandler updates a metric passed in the URL path.
-func UpdateMetricsHandler(updater MetricUpdater, log *zap.Logger) http.HandlerFunc {
+func UpdateMetricsHandler(updater MetricUpdater, auditor AuditPublisher, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)
 		if contentType != "" && !strings.HasPrefix(contentType, contentTypeTextPlain) {
@@ -43,6 +43,8 @@ func UpdateMetricsHandler(updater MetricUpdater, log *zap.Logger) http.HandlerFu
 			http.Error(w, msgFailedUpdateMetric, http.StatusInternalServerError)
 			return
 		}
+
+		publishAudit(r, auditor, *metric)
 
 		w.Header().Set(headerContentType, contentTypeTextPlain)
 		w.WriteHeader(http.StatusOK)
