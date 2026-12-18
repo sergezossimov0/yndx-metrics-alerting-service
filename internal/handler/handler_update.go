@@ -23,10 +23,40 @@ var (
 
 const msgFailedUpdateMetrics = "failed to update metrics"
 
+// MetricUpdater stores a single metric (implemented by *usecase.MetricUpdate).
+// The metric is already validated: a gauge carries Value, a counter Delta.
 type MetricUpdater interface {
 	UpdateMetric(ctx context.Context, metric *models.Metrics) error
 }
 
+// UpdateMetricsJSONHandler handles POST /update/ with one metric as a JSON
+// object in the body:
+//
+//	{"id":"Alloc","type":"gauge","value":1.5}
+//	{"id":"PollCount","type":"counter","delta":3}
+//
+// A gauge replaces the stored value, a counter adds delta to it. On success
+// the metric is reported to auditor and the response is 200 with the text
+// "OK". The response codes are:
+//   - 400 for a Content-Type other than application/json (an empty one is
+//     accepted), a malformed body, a missing name or type, an unknown type, or
+//     a missing value or delta;
+//   - 500 if updater fails; the error is logged, the client gets a generic
+//     message.
+//
+// Swagger annotations (swag init, see the README):
+//
+//	@Tags Update
+//	@Summary Update one metric given as JSON
+//	@ID updateMetricJSON
+//	@Accept json
+//	@Produce plain
+//	@Param HashSHA256 header string false "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key"
+//	@Param metric body models.Metrics true "metric: value for a gauge, delta for a counter"
+//	@Success 200 {string} string "OK"
+//	@Failure 400 {string} string "invalid body, metric or signature"
+//	@Failure 500 {string} string "storage error"
+//	@Router /update/ [post]
 func UpdateMetricsJSONHandler(updater MetricUpdater, auditor AuditPublisher, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)
@@ -64,14 +94,37 @@ func UpdateMetricsJSONHandler(updater MetricUpdater, auditor AuditPublisher, log
 	}
 }
 
+// MetricBatchUpdater stores a batch of metrics atomically: either all of them
+// or none (implemented by *usecase.MetricUpdate).
 type MetricBatchUpdater interface {
 	UpdateMetrics(ctx context.Context, metrics []models.Metrics) error
 }
 
 // UpdateMetricsBatchJSONHandler handles POST /updates/ with a JSON array of
-// metrics. The batch is all-or-nothing: if any metric is invalid, the request
-// is rejected with 400 and nothing is stored. An empty batch is a client
-// error too, since there is nothing to update.
+// metrics, each in the same form as for UpdateMetricsJSONHandler. This is the
+// endpoint the agent reports to.
+//
+// The batch is all-or-nothing: if any metric is invalid, the request is
+// rejected with 400 and nothing is stored; the message names the position of
+// the bad item ("batch item #2: ..."). An empty batch is a client error too,
+// since there is nothing to update. On success all metrics are reported to
+// auditor in one event and the response is 200 with the text "OK"; if updater
+// fails, the response is 500.
+//
+// Swagger annotations (swag init, see the README):
+//
+//	@Tags Update
+//	@Summary Update a batch of metrics, all or nothing
+//	@Description The agent sends its batches here, gzip-compressed (Content-Encoding: gzip).
+//	@ID updateMetricsBatch
+//	@Accept json
+//	@Produce plain
+//	@Param HashSHA256 header string false "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key"
+//	@Param metrics body []models.Metrics true "non-empty array of metrics"
+//	@Success 200 {string} string "OK"
+//	@Failure 400 {string} string "invalid body, empty batch, invalid item (batch item #N: ...) or signature"
+//	@Failure 500 {string} string "storage error"
+//	@Router /updates/ [post]
 func UpdateMetricsBatchJSONHandler(updater MetricBatchUpdater, auditor AuditPublisher, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)

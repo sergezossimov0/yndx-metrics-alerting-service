@@ -1,0 +1,378 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "Collects gauge and counter metrics from agents and serves them back.\nWhen the server has a key (-k / KEY), request bodies with a HashSHA256 header are\nchecked and every response body is signed with HashSHA256.\nRequests and responses may be gzip-compressed (Content-Encoding / Accept-Encoding: gzip).",
+        "title": "Metrics alerting service API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/",
+    "paths": {
+        "/": {
+            "get": {
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "Read"
+                ],
+                "summary": "List all metrics as an HTML page",
+                "operationId": "listMetrics",
+                "responses": {
+                    "200": {
+                        "description": "HTML page",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/ping": {
+            "get": {
+                "tags": [
+                    "Info"
+                ],
+                "summary": "Check the database connection",
+                "operationId": "ping",
+                "responses": {
+                    "200": {
+                        "description": "the database answers"
+                    },
+                    "500": {
+                        "description": "no database, or the ping failed",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/update/": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Update"
+                ],
+                "summary": "Update one metric given as JSON",
+                "operationId": "updateMetricJSON",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key",
+                        "name": "HashSHA256",
+                        "in": "header"
+                    },
+                    {
+                        "description": "metric: value for a gauge, delta for a counter",
+                        "name": "metric",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.Metrics"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid body, metric or signature",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "storage error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/update/{type}/{name}/{value}": {
+            "post": {
+                "consumes": [
+                    "text/plain"
+                ],
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Update"
+                ],
+                "summary": "Update a metric given in the URL path",
+                "operationId": "updateMetricURL",
+                "parameters": [
+                    {
+                        "enum": [
+                            "gauge",
+                            "counter"
+                        ],
+                        "type": "string",
+                        "description": "metric type",
+                        "name": "type",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "metric name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "float64 for a gauge, int64 for a counter",
+                        "name": "value",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "unknown type, value that does not parse, or wrong Content-Type",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "empty metric name",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "storage error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/updates/": {
+            "post": {
+                "description": "The agent sends its batches here, gzip-compressed (Content-Encoding: gzip).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Update"
+                ],
+                "summary": "Update a batch of metrics, all or nothing",
+                "operationId": "updateMetricsBatch",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key",
+                        "name": "HashSHA256",
+                        "in": "header"
+                    },
+                    {
+                        "description": "non-empty array of metrics",
+                        "name": "metrics",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.Metrics"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid body, empty batch, invalid item (batch item #N: ...) or signature",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "storage error",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/value/": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Read"
+                ],
+                "summary": "Get the value of a metric given as JSON",
+                "operationId": "getMetricValueJSON",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key",
+                        "name": "HashSHA256",
+                        "in": "header"
+                    },
+                    {
+                        "description": "id and type; value and delta are ignored",
+                        "name": "metric",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.Metrics"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the metric with its current value",
+                        "schema": {
+                            "$ref": "#/definitions/models.Metrics"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid body, missing name or type, unknown type, or invalid signature",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "no such metric",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/value/{type}/{name}": {
+            "get": {
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Read"
+                ],
+                "summary": "Get the value of a metric given in the URL path",
+                "operationId": "getMetricValueURL",
+                "parameters": [
+                    {
+                        "enum": [
+                            "gauge",
+                            "counter"
+                        ],
+                        "type": "string",
+                        "description": "metric type",
+                        "name": "type",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "metric name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the value, e.g. 1.5",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "unknown type",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "no such metric",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "models.Metrics": {
+            "type": "object",
+            "properties": {
+                "delta": {
+                    "description": "counter increment; nil for a gauge",
+                    "type": "integer",
+                    "example": 3
+                },
+                "id": {
+                    "description": "metric name",
+                    "type": "string",
+                    "example": "Alloc"
+                },
+                "type": {
+                    "description": "Gauge or Counter",
+                    "type": "string",
+                    "enum": [
+                        "gauge",
+                        "counter"
+                    ],
+                    "example": "gauge"
+                },
+                "value": {
+                    "description": "gauge value; nil for a counter",
+                    "type": "number",
+                    "example": 1.5
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "description": "Storing metrics",
+            "name": "Update"
+        },
+        {
+            "description": "Reading metrics",
+            "name": "Read"
+        },
+        {
+            "description": "Service state",
+            "name": "Info"
+        }
+    ]
+}

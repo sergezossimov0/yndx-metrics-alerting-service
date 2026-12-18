@@ -20,6 +20,7 @@ type MemStorage struct {
 	counters map[string]int64
 }
 
+// NewMemStorage returns an empty MemStorage.
 func NewMemStorage() *MemStorage {
 	return &MemStorage{
 		gauges:   make(map[string]float64),
@@ -27,6 +28,9 @@ func NewMemStorage() *MemStorage {
 	}
 }
 
+// Update stores one metric: a gauge replaces the stored value, a counter adds
+// its delta. A metric without the value for its type is ignored. The error is
+// always nil; it is there to satisfy the storage interfaces.
 func (s *MemStorage) Update(_ context.Context, metric *models.Metrics) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -73,6 +77,7 @@ func (s *MemStorage) SubtractCounters(_ context.Context, sent []models.Metrics) 
 	}
 }
 
+// ListGauges returns a copy of all gauges by name.
 func (s *MemStorage) ListGauges(_ context.Context) map[string]float64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -82,6 +87,7 @@ func (s *MemStorage) ListGauges(_ context.Context) map[string]float64 {
 	return maps.Clone(s.gauges)
 }
 
+// ListCounters returns a copy of all counters by name.
 func (s *MemStorage) ListCounters(_ context.Context) map[string]int64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -90,6 +96,7 @@ func (s *MemStorage) ListCounters(_ context.Context) map[string]int64 {
 	return maps.Clone(s.counters)
 }
 
+// GetGauge returns the value of the gauge name and reports whether it exists.
 func (s *MemStorage) GetGauge(_ context.Context, name string) (float64, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -98,6 +105,8 @@ func (s *MemStorage) GetGauge(_ context.Context, name string) (float64, bool) {
 	return v, ok
 }
 
+// GetCounter returns the value of the counter name and reports whether it
+// exists.
 func (s *MemStorage) GetCounter(_ context.Context, name string) (int64, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

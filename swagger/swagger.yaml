@@ -1,0 +1,261 @@
+basePath: /
+definitions:
+  models.Metrics:
+    properties:
+      delta:
+        description: counter increment; nil for a gauge
+        example: 3
+        type: integer
+      id:
+        description: metric name
+        example: Alloc
+        type: string
+      type:
+        description: Gauge or Counter
+        enum:
+        - gauge
+        - counter
+        example: gauge
+        type: string
+      value:
+        description: gauge value; nil for a counter
+        example: 1.5
+        type: number
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: |-
+    Collects gauge and counter metrics from agents and serves them back.
+    When the server has a key (-k / KEY), request bodies with a HashSHA256 header are
+    checked and every response body is signed with HashSHA256.
+    Requests and responses may be gzip-compressed (Content-Encoding / Accept-Encoding: gzip).
+  title: Metrics alerting service API
+  version: "1.0"
+paths:
+  /:
+    get:
+      operationId: listMetrics
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: HTML page
+          schema:
+            type: string
+      summary: List all metrics as an HTML page
+      tags:
+      - Read
+  /ping:
+    get:
+      operationId: ping
+      responses:
+        "200":
+          description: the database answers
+        "500":
+          description: no database, or the ping failed
+          schema:
+            type: string
+      summary: Check the database connection
+      tags:
+      - Info
+  /update/:
+    post:
+      consumes:
+      - application/json
+      operationId: updateMetricJSON
+      parameters:
+      - description: base64 HMAC-SHA256 of the uncompressed body; checked only when
+          the server has a key
+        in: header
+        name: HashSHA256
+        type: string
+      - description: 'metric: value for a gauge, delta for a counter'
+        in: body
+        name: metric
+        required: true
+        schema:
+          $ref: '#/definitions/models.Metrics'
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: invalid body, metric or signature
+          schema:
+            type: string
+        "500":
+          description: storage error
+          schema:
+            type: string
+      summary: Update one metric given as JSON
+      tags:
+      - Update
+  /update/{type}/{name}/{value}:
+    post:
+      consumes:
+      - text/plain
+      operationId: updateMetricURL
+      parameters:
+      - description: metric type
+        enum:
+        - gauge
+        - counter
+        in: path
+        name: type
+        required: true
+        type: string
+      - description: metric name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: float64 for a gauge, int64 for a counter
+        in: path
+        name: value
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: unknown type, value that does not parse, or wrong Content-Type
+          schema:
+            type: string
+        "404":
+          description: empty metric name
+          schema:
+            type: string
+        "500":
+          description: storage error
+          schema:
+            type: string
+      summary: Update a metric given in the URL path
+      tags:
+      - Update
+  /updates/:
+    post:
+      consumes:
+      - application/json
+      description: 'The agent sends its batches here, gzip-compressed (Content-Encoding:
+        gzip).'
+      operationId: updateMetricsBatch
+      parameters:
+      - description: base64 HMAC-SHA256 of the uncompressed body; checked only when
+          the server has a key
+        in: header
+        name: HashSHA256
+        type: string
+      - description: non-empty array of metrics
+        in: body
+        name: metrics
+        required: true
+        schema:
+          items:
+            $ref: '#/definitions/models.Metrics'
+          type: array
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: 'invalid body, empty batch, invalid item (batch item #N: ...)
+            or signature'
+          schema:
+            type: string
+        "500":
+          description: storage error
+          schema:
+            type: string
+      summary: Update a batch of metrics, all or nothing
+      tags:
+      - Update
+  /value/:
+    post:
+      consumes:
+      - application/json
+      operationId: getMetricValueJSON
+      parameters:
+      - description: base64 HMAC-SHA256 of the uncompressed body; checked only when
+          the server has a key
+        in: header
+        name: HashSHA256
+        type: string
+      - description: id and type; value and delta are ignored
+        in: body
+        name: metric
+        required: true
+        schema:
+          $ref: '#/definitions/models.Metrics'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: the metric with its current value
+          schema:
+            $ref: '#/definitions/models.Metrics'
+        "400":
+          description: invalid body, missing name or type, unknown type, or invalid
+            signature
+          schema:
+            type: string
+        "404":
+          description: no such metric
+          schema:
+            type: string
+      summary: Get the value of a metric given as JSON
+      tags:
+      - Read
+  /value/{type}/{name}:
+    get:
+      operationId: getMetricValueURL
+      parameters:
+      - description: metric type
+        enum:
+        - gauge
+        - counter
+        in: path
+        name: type
+        required: true
+        type: string
+      - description: metric name
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: the value, e.g. 1.5
+          schema:
+            type: string
+        "400":
+          description: unknown type
+          schema:
+            type: string
+        "404":
+          description: no such metric
+          schema:
+            type: string
+      summary: Get the value of a metric given in the URL path
+      tags:
+      - Read
+swagger: "2.0"
+tags:
+- description: Storing metrics
+  name: Update
+- description: Reading metrics
+  name: Read
+- description: Service state
+  name: Info

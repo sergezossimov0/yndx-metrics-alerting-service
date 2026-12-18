@@ -34,6 +34,7 @@ go test -race ./...
 | `internal/benchdata` | общие данные для бенчмарков (батч агента в JSON и gzip), только для тестов |
 | `profiles` | heap-профили и прогоны бенчмарков до/после оптимизаций, батч для нагрузки |
 | `scripts` | `profile-load.sh` — нагрузка и снятие heap-профиля; `check-fmt.sh` — проверка форматирования (`gofmt -s`, `goimports`) |
+| `swagger` | Swagger 2.0 описание HTTP API (`swagger.yaml`, `swagger.json`), генерируется `swag` |
 
 ## Конфигурация сервера и агента
 
@@ -692,6 +693,55 @@ scripts/check-fmt.sh -w   # отформатировать на месте
 ```
 
 Скрипт проверяет все `.go`-файлы, которые видит git: отслеживаемые и новые, кроме игнорируемых через `.gitignore`. `goimports` берётся из `PATH`, а если его там нет, запускается закреплённая версия через `go run golang.org/x/tools/cmd/goimports@v0.53.0`. `go.mod` при этом не меняется. После перегенерации easyjson запустите `scripts/check-fmt.sh -w`: генератор не разделяет группы импортов.
+
+### Документация (godoc)
+
+У каждого пакета есть комментарий пакета, у экспортированных типов, функций и методов — godoc-комментарии на английском. Хендлеры описаны полностью: метод и путь, формат запроса и ответа, коды ответа. Перечень эндпоинтов собран в документации пакета `internal/handler`, флаги и переменные окружения — в документации команд `cmd/server` и `cmd/agent`.
+
+```sh
+go doc ./internal/handler                          # обзор API и список эндпоинтов
+go doc ./internal/handler UpdateMetricsJSONHandler # один хендлер
+go doc -all ./internal/repository                  # пакет целиком
+go doc ./cmd/server                                # флаги сервера
+```
+
+В браузере документацию вместе с примерами показывает `godoc`:
+
+```sh
+go install golang.org/x/tools/cmd/godoc@v0.34.0   # в x/tools v0.41+ godoc уже нет
+godoc -http=:6061                                   # из корня репозитория
+```
+
+Затем откройте `http://localhost:6061/pkg/?m=all`. Параметр `?m=all` обязателен: `godoc` по умолчанию скрывает пакеты внутри `internal/`, а в этом проекте все пакеты, кроме команд, лежат там. Пакет хендлеров открывается по адресу `http://localhost:6061/pkg/github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/handler/?m=all`. Порт взят не 8080, чтобы не мешать запущенному серверу. Флаг `-play` делает примеры запускаемыми только для пакетов без внешних импортов, поэтому наши примеры в браузере не запустятся, их запускают через `go test`. `go.mod` при установке `godoc` не меняется.
+
+Примеры работы со всеми эндпоинтами лежат в `internal/handler/example_test.go`. Это godoc-примеры (`ExampleUpdateMetricsHandler`, `ExampleUpdateMetricsBatchJSONHandler` и т.д.): каждый поднимает `httptest`-сервер с теми же маршрутами и middleware, что `cmd/server`, поверх `MemStorage`, шлёт настоящие HTTP-запросы и печатает статус и тело ответа. Вывод сверяется с комментарием `// Output:`, поэтому примеры запускаются вместе с тестами и не расходятся с кодом:
+
+```sh
+go test -run '^Example' -v ./internal/handler/
+```
+
+Отдельно показаны gzip (`ExampleCompressionHandler`) и подпись `HashSHA256` (`ExampleWithSignature`). Для `/ping` используется заглушка `database/sql/driver`, которая всегда отвечает на Ping, так что PostgreSQL не нужен.
+
+Работу агента показывает `ExampleAgent_Run` в `internal/agent/example_test.go`. Агент запускается с интервалами в миллисекунды и шлёт батчи на тестовый сервер. Пример печатает, что пришло в первом батче: `POST /updates/`, `Content-Type` и `Content-Encoding: gzip`, верна ли подпись `HashSHA256` (сервер проверяет её по распакованному телу) и типы метрик `Alloc`, `HeapAlloc`, `RandomValue`, `PollCount`. Значения метрик от запуска к запуску разные, поэтому в `// Output:` их нет.
+
+Примеры видны в `godoc -http` (на странице пакета, под функцией или методом), но не в `go doc` в терминале: команда `go doc` примеры не выводит.
+
+### Swagger
+
+Описание HTTP API в формате Swagger 2.0 лежит в `swagger/swagger.yaml` и `swagger/swagger.json`. Его генерирует [`swag`](https://github.com/swaggo/swag) из аннотаций в коде:
+
+- общая информация (`@title`, `@host`, теги) — отдельным комментарием в `cmd/server/main.go` после строки `package main`, поэтому в godoc команды он не попадает;
+- эндпоинты — аннотации `@Summary`, `@Param`, `@Success`, `@Failure`, `@Router` в конце godoc-комментария каждого хендлера в `internal/handler`. Поэтому `go doc` показывает их вместе с описанием;
+- схема метрики — `models.Metrics`: примеры значений в тегах `example`, допустимые типы в `enums`, неиспользуемое поле `Hash` скрыто через `swaggerignore`.
+
+После изменения хендлеров или модели описание нужно перегенерировать:
+
+```sh
+go install github.com/swaggo/swag/cmd/swag@v1.16.4   # один раз
+swag init -g cmd/server/main.go --output swagger --outputTypes json,yaml
+```
+
+`--outputTypes json,yaml` обязателен: без него `swag` создаст ещё `swagger/docs.go` с импортом `github.com/swaggo/swag`, и без этой зависимости в `go.mod` перестанет собираться `go build ./...`. Описание не встраивается в сервер, поэтому зависимости от `swag` нет, и эндпоинта со Swagger UI тоже нет. Предупреждения `swag` о восьмеричных константах (`0o600`) и об отсутствии `.go`-файлов в корне безвредны. Чтобы посмотреть описание интерактивно, вставьте `swagger/swagger.yaml` в [Swagger Editor](https://editor.swagger.io/). Подпись `HashSHA256` описана как необязательный заголовок JSON-эндпоинтов, gzip — в общем описании API.
 
 ### Сравнение ошибок
 

@@ -35,6 +35,8 @@ type Publisher struct {
 	log       *zap.Logger
 }
 
+// NewPublisher returns a Publisher with no observers; add them with Register.
+// log receives the errors observers return from Notify.
 func NewPublisher(log *zap.Logger) *Publisher {
 	return &Publisher{log: log}
 }

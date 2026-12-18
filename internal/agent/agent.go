@@ -1,3 +1,12 @@
+// Package agent implements the metrics agent: it collects runtime and system
+// metrics and reports them to the server.
+//
+// Every pollInterval the agent reads runtime.MemStats, a RandomValue and a
+// PollCount counter, and system memory and per-CPU utilization (gopsutil).
+// Every reportInterval it sends everything collected so far as one
+// gzip-compressed JSON batch to POST /updates/, signed with the HashSHA256
+// header when a key is set. Temporary failures are retried; counters that
+// were not delivered are sent with the next batch, so no increment is lost.
 package agent
 
 import (
@@ -39,6 +48,8 @@ type metricStore interface {
 	SubtractCounters(ctx context.Context, sent []models.Metrics)
 }
 
+// Agent collects metrics into a local store and reports them to the server.
+// Create it with NewAgent and start it with Run.
 type Agent struct {
 	store          metricStore
 	serverAddr     string
@@ -71,6 +82,11 @@ func WithRateLimit(n int) Option {
 	}
 }
 
+// NewAgent returns an agent that reports to serverAddr (a base URL such as
+// "http://localhost:8080") and keeps collected metrics in storage, usually
+// a *repository.MemStorage. pollInterval and reportInterval must be positive.
+// By default requests are not signed and are sent by a single worker; see
+// WithSignKey and WithRateLimit.
 func NewAgent(serverAddr string, pollInterval, reportInterval time.Duration, storage metricStore, log *zap.Logger, opts ...Option) *Agent {
 	a := &Agent{
 		store:          storage,
