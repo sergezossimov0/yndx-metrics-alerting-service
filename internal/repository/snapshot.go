@@ -14,6 +14,17 @@ import (
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
+// Snapshot persists the metrics of a MemStorage to a JSON file at path and
+// restores them on start.
+//
+// It works in one of two modes, chosen by the server from storeInterval:
+//   - synchronous (storeInterval is 0): updates go through Update and
+//     UpdateBatch, which write the file after every update;
+//   - periodic: updates go to the MemStorage directly, and Run writes the file
+//     every storeInterval and once more on shutdown.
+//
+// The file is written to a temporary file first and then renamed, so a crash
+// never leaves a half-written snapshot.
 type Snapshot struct {
 	path          string
 	storeInterval time.Duration

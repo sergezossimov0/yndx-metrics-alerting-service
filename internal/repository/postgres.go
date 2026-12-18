@@ -76,6 +76,8 @@ func (s *PostgresStorage) withRetry(ctx context.Context, fn func(ctx context.Con
 	})
 }
 
+// Update upserts one metric: a gauge replaces the stored value, a counter is
+// incremented inside the database, so concurrent updates are not lost.
 func (s *PostgresStorage) Update(ctx context.Context, metric *models.Metrics) error {
 	s.log.Info("updating metrics", zap.Any("metrics", metric))
 
@@ -163,16 +165,22 @@ func (s *PostgresStorage) updateBatchTx(ctx context.Context, sorted []models.Met
 	return nil
 }
 
+// GetGauge returns the value of the gauge name and reports whether it exists.
+// A database error is logged and reported as not found.
 func (s *PostgresStorage) GetGauge(ctx context.Context, name string) (float64, bool) {
 	var v float64
 	return v, s.getOne(ctx, selectGauge, name, &v)
 }
 
+// GetCounter returns the value of the counter name and reports whether it
+// exists. A database error is logged and reported as not found.
 func (s *PostgresStorage) GetCounter(ctx context.Context, name string) (int64, bool) {
 	var v int64
 	return v, s.getOne(ctx, selectCounter, name, &v)
 }
 
+// ListGauges returns all gauges by name. A database error is logged; the
+// result then holds the rows read before it, possibly none.
 func (s *PostgresStorage) ListGauges(ctx context.Context) map[string]float64 {
 	var gauges map[string]float64
 	s.list(ctx, selectGauges, func() {
@@ -192,6 +200,8 @@ func (s *PostgresStorage) ListGauges(ctx context.Context) map[string]float64 {
 	return gauges
 }
 
+// ListCounters returns all counters by name. Database errors are handled as
+// in ListGauges.
 func (s *PostgresStorage) ListCounters(ctx context.Context) map[string]int64 {
 	var counters map[string]int64
 	s.list(ctx, selectCounters, func() {

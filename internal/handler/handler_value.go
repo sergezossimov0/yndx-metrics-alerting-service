@@ -30,6 +30,9 @@ const (
 
 var errMetricNotFound = errors.New("metric not found")
 
+// MetricReader reads stored metrics (implemented by *usecase.MetricRead).
+// The Get methods report false if there is no metric with that name; the List
+// methods return a copy that the caller may keep.
 type MetricReader interface {
 	GetGauge(ctx context.Context, name string) (float64, bool)
 	GetCounter(ctx context.Context, name string) (int64, bool)
@@ -37,6 +40,29 @@ type MetricReader interface {
 	ListCounters(ctx context.Context) map[string]int64
 }
 
+// GetMetricValueJSONHandler handles POST /value/: the body names a metric,
+// and the response is the same metric with its current value filled in:
+//
+//	request:  {"id":"Alloc","type":"gauge"}
+//	response: {"id":"Alloc","type":"gauge","value":1.5}
+//
+// The response codes are 200 with an application/json body, 404 if there is
+// no such metric, and 400 for a Content-Type other than application/json, a
+// malformed body, a missing name or type, or an unknown type.
+//
+// Swagger annotations (swag init, see the README):
+//
+//	@Tags Read
+//	@Summary Get the value of a metric given as JSON
+//	@ID getMetricValueJSON
+//	@Accept json
+//	@Produce json
+//	@Param HashSHA256 header string false "base64 HMAC-SHA256 of the uncompressed body; checked only when the server has a key"
+//	@Param metric body models.Metrics true "id and type; value and delta are ignored"
+//	@Success 200 {object} models.Metrics "the metric with its current value"
+//	@Failure 400 {string} string "invalid body, missing name or type, unknown type, or invalid signature"
+//	@Failure 404 {string} string "no such metric"
+//	@Router /value/ [post]
 func GetMetricValueJSONHandler(reader MetricReader, log *zap.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		contentType := r.Header.Get(headerContentType)
@@ -118,6 +144,19 @@ func writeListItem(buf *bytes.Buffer, kind, name string) {
 	buf.WriteString(" = ")
 }
 
+// ListMetricsHandler handles GET /: an HTML page with all stored metrics, one
+// list item per metric ("gauge Alloc = 1.5"). Gauges come first, then
+// counters, each sorted by name. Metric names are HTML-escaped, since they
+// come from clients.
+//
+// Swagger annotations (swag init, see the README):
+//
+//	@Tags Read
+//	@Summary List all metrics as an HTML page
+//	@ID listMetrics
+//	@Produce html
+//	@Success 200 {string} string "HTML page"
+//	@Router / [get]
 func ListMetricsHandler(reader MetricReader) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(headerContentType, contentTypeHTML+"; charset=utf-8")

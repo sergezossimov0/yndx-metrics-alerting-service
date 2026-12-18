@@ -1,3 +1,9 @@
+// Package signature signs HTTP bodies with HMAC-SHA256.
+//
+// The agent signs every request body with Sum and sends the result in the
+// Header ("HashSHA256") header; the server checks it with Verify and signs its
+// responses the same way (see handler.WithSignature). Both sides take the key
+// from the -k flag or the KEY variable.
 package signature
 
 import (

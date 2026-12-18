@@ -56,6 +56,9 @@ func checkPrivate(f *os.File) error {
 	return nil
 }
 
+// Notify appends e to the file as one JSON line. It is safe for concurrent
+// use: each event is written with a single Write under a lock, so lines from
+// concurrent requests never interleave.
 func (o *FileObserver) Notify(_ context.Context, e Event) error {
 	line, err := json.Marshal(e)
 	if err != nil {

@@ -17,7 +17,17 @@ func isCompressibleContentType(contentType string) bool {
 		strings.HasPrefix(contentType, contentTypeHTML)
 }
 
-// CompressionHandler returns a middleware that gzips responses and ungzips requests.
+// CompressionHandler returns a middleware that gzips responses and ungzips
+// requests.
+//
+// A request with "Content-Encoding: gzip" has its body decompressed before the
+// handler reads it; a body that is not valid gzip is rejected with 400.
+//
+// A response is compressed if the request has "Accept-Encoding: gzip" and a
+// Content-Type that is empty, application/json or text/html. The response is
+// then sent with "Content-Encoding: gzip", unless it is shorter than a few
+// bytes: such a body (for example "OK") is sent as is, since gzip would only
+// make it longer. Errors closing the gzip stream are written to log.
 func CompressionHandler(log *zap.Logger) func(http.Handler) http.Handler {
 	return func(h http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

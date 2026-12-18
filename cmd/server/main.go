@@ -1,5 +1,25 @@
 package main
 
+// General API information for swag: swag init -g cmd/server/main.go (see the
+// README, section Swagger). It comes after the package clause, so it stays
+// out of the godoc of the command.
+
+//	@title Metrics alerting service API
+//	@version 1.0
+//	@description Collects gauge and counter metrics from agents and serves them back.
+//	@description When the server has a key (-k / KEY), request bodies with a HashSHA256 header are
+//	@description checked and every response body is signed with HashSHA256.
+//	@description Requests and responses may be gzip-compressed (Content-Encoding / Accept-Encoding: gzip).
+//	@host localhost:8080
+//	@BasePath /
+
+//	@tag.name Update
+//	@tag.description Storing metrics
+//	@tag.name Read
+//	@tag.description Reading metrics
+//	@tag.name Info
+//	@tag.description Service state
+
 import (
 	"context"
 	"errors"

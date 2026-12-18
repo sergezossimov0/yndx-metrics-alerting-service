@@ -27,6 +27,9 @@ type HTTPObserver struct {
 	client *http.Client
 }
 
+// NewHTTPObserver returns an observer that POSTs events to url. Each request
+// is bounded by a 3 s timeout. Notify blocks until the receiver answers, so
+// the server wraps it in an AsyncObserver to keep requests from waiting.
 func NewHTTPObserver(url string) *HTTPObserver {
 	return &HTTPObserver{
 		url: url,

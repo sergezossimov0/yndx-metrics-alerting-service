@@ -16,10 +16,14 @@ type Interval struct {
 	AllowZero bool // 0 is valid (e.g. synchronous writes); negative never is
 }
 
+// String returns the interval in whole seconds, as it is given on the command
+// line. It implements flag.Value.
 func (i *Interval) String() string {
 	return strconv.Itoa(int(i.Duration / time.Second))
 }
 
+// Set parses value as a whole number of seconds. It rejects negative values,
+// and 0 too unless AllowZero is set. It implements flag.Value.
 func (i *Interval) Set(value string) error {
 	sec, err := strconv.Atoi(value)
 	if err != nil {
