@@ -11,11 +11,12 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
 )
 
 // testRetryDelays keep the shape of retry.DefaultDelays (three retries) but

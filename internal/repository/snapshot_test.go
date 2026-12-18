@@ -10,10 +10,11 @@ import (
 	"time"
 
 	"github.com/mailru/easyjson"
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
 func TestSaveAndLoadSnapshotFromFile_RoundTrips(t *testing.T) {

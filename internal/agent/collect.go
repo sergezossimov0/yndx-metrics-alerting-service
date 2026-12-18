@@ -6,10 +6,11 @@ import (
 	"math/rand"
 	"runtime"
 
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/mem"
 	"go.uber.org/zap"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
 func (a *Agent) collectOnce(ctx context.Context) {

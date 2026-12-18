@@ -8,8 +8,9 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"go.uber.org/zap"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
 // Legacy URL-parameter endpoints (iterations 1–6), kept alongside the JSON API:

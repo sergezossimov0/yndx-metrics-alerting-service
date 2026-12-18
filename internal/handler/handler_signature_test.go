@@ -9,10 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
 )
 
 const signedBody = `[{"id":"Alloc","type":"gauge","value":1.5}]`

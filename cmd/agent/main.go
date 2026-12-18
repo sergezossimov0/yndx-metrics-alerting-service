@@ -11,11 +11,12 @@ import (
 	"strings"
 	"syscall"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/agent"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/logger"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
-	"go.uber.org/zap"
 )
 
 func main() {

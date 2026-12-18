@@ -9,8 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress"
 	"go.uber.org/zap"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress"
 )
 
 func TestCompressWriter_SmallBodyIsNotCompressed(t *testing.T) {

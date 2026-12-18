@@ -9,10 +9,11 @@ import (
 	"sync"
 	"testing"
 
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
 // decodeGzipJSONBody decompresses a gzip-encoded request body and decodes it as JSON.

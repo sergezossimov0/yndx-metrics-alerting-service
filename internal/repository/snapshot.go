@@ -9,8 +9,9 @@ import (
 	"time"
 
 	"github.com/mailru/easyjson"
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"go.uber.org/zap"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 
 type Snapshot struct {

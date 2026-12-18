@@ -7,10 +7,11 @@ import (
 	"testing"
 	"time"
 
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 	"github.com/shirou/gopsutil/v4/cpu"
 	"go.uber.org/zap"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 )
 
 func TestCollectOnceStoresMetrics(t *testing.T) {

@@ -10,9 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
-	"go.uber.org/zap"
 )
 
 func memoryConfig(path string, interval time.Duration, restore bool) *serverConfig {

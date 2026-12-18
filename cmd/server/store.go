@@ -5,10 +5,11 @@ import (
 	"database/sql"
 	"errors"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase"
-	"go.uber.org/zap"
 )
 
 // storage is what the server needs from the selected backend.

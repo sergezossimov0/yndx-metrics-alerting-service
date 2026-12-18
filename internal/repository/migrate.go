@@ -11,9 +11,10 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/migrations"
-	"go.uber.org/zap"
 )
 
 // ApplyMigrations brings the database schema up to the latest migration from

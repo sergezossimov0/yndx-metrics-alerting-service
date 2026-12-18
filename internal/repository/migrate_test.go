@@ -12,8 +12,9 @@ import (
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/migrations"
 	"go.uber.org/zap"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/migrations"
 )
 
 // silentListener accepts TCP connections and never answers, like a database

@@ -33,7 +33,7 @@ go test -race ./...
 | `migrations` | SQL-миграции, встроенные в бинарник |
 | `internal/benchdata` | общие данные для бенчмарков (батч агента в JSON и gzip), только для тестов |
 | `profiles` | heap-профили и прогоны бенчмарков до/после оптимизаций, батч для нагрузки |
-| `scripts` | `profile-load.sh` — нагрузка и снятие heap-профиля |
+| `scripts` | `profile-load.sh` — нагрузка и снятие heap-профиля; `check-fmt.sh` — проверка форматирования (`gofmt -s`, `goimports`) |
 
 ## Конфигурация сервера и агента
 
@@ -668,6 +668,30 @@ func (p Policy) Do(ctx context.Context, fn func(ctx context.Context) error) erro
 - `GET /ping` не повторяется: это проверка здоровья, она должна отвечать сразу и честно.
 
 ## Соглашения по коду
+
+### Форматирование
+
+Все Go-файлы проекта, включая сгенерированный `internal/model/metrics_easyjson.go`, отформатированы `gofmt -s` и `goimports -local github.com/sergezossimov0/yndx-metrics-alerting-service.git`. Импорты разбиты на три группы, разделённые пустой строкой: стандартная библиотека, сторонние модули, пакеты этого модуля:
+
+```go
+import (
+	"context"
+	"net/http"
+
+	"go.uber.org/zap"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config"
+)
+```
+
+Проверка и исправление:
+
+```sh
+scripts/check-fmt.sh      # список неотформатированных файлов, код выхода 1, если они есть
+scripts/check-fmt.sh -w   # отформатировать на месте
+```
+
+Скрипт проверяет все `.go`-файлы, которые видит git: отслеживаемые и новые, кроме игнорируемых через `.gitignore`. `goimports` берётся из `PATH`, а если его там нет, запускается закреплённая версия через `go run golang.org/x/tools/cmd/goimports@v0.53.0`. `go.mod` при этом не меняется. После перегенерации easyjson запустите `scripts/check-fmt.sh -w`: генератор не разделяет группы импортов.
 
 ### Сравнение ошибок
 

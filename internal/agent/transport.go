@@ -10,10 +10,11 @@ import (
 	"strings"
 
 	"github.com/mailru/easyjson"
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
-	"go.uber.org/zap"
 )
 
 // statusError is a response with a status other than 200 OK.
