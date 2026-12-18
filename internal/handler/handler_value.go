@@ -1,9 +1,10 @@
 package handler
 
 import (
+	"bytes"
 	"context"
 	"errors"
-	"fmt"
+	"html"
 	"net/http"
 	"sort"
 	"strconv"
@@ -44,7 +45,7 @@ func GetMetricValueJSONHandler(reader MetricReader, log *zap.Logger) http.Handle
 		}
 
 		var req models.Metrics
-		if err := easyjson.UnmarshalFromReader(r.Body, &req); err != nil {
+		if err := decodeBody(r, &req); err != nil {
 			// client error: not logged, the access log already records the 400
 			http.Error(w, msgInvalidJSONBody, http.StatusBadRequest)
 			return
@@ -102,6 +103,20 @@ func validateMetricTypeRequest(ctx context.Context, req *models.Metrics, reader 
 	return nil
 }
 
+// writeListItem writes the start of one list line, up to the value.
+//
+// Metric names come from clients, so they are HTML-escaped: a name such as
+// <script>...</script> would otherwise run in the browser of everyone who
+// opens the page. EscapeString returns a name without special characters as
+// is, so the usual names cost no allocation.
+func writeListItem(buf *bytes.Buffer, kind, name string) {
+	buf.WriteString("<li>")
+	buf.WriteString(kind)
+	buf.WriteByte(' ')
+	buf.WriteString(html.EscapeString(name))
+	buf.WriteString(" = ")
+}
+
 func ListMetricsHandler(reader MetricReader) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set(headerContentType, contentTypeHTML+"; charset=utf-8")
@@ -122,13 +137,23 @@ func ListMetricsHandler(reader MetricReader) http.HandlerFunc {
 		}
 		sort.Strings(counterNames)
 
-		_, _ = w.Write([]byte("<html><body><h1>Metrics</h1><ul>"))
+		// The page is built in a pooled buffer and written at once: no string
+		// per metric, and the writers below get a single Write.
+		buf := getBodyBuffer()
+		defer putBodyBuffer(buf)
+
+		buf.WriteString("<html><body><h1>Metrics</h1><ul>")
 		for _, name := range gaugeNames {
-			_, _ = w.Write([]byte(fmt.Sprintf("<li>gauge %s = %s</li>", name, strconv.FormatFloat(gauges[name], 'f', -1, 64))))
+			writeListItem(buf, "gauge", name)
+			buf.Write(strconv.AppendFloat(buf.AvailableBuffer(), gauges[name], 'f', -1, 64))
+			buf.WriteString("</li>")
 		}
 		for _, name := range counterNames {
-			_, _ = w.Write([]byte(fmt.Sprintf("<li>counter %s = %d</li>", name, counters[name])))
+			writeListItem(buf, "counter", name)
+			buf.Write(strconv.AppendInt(buf.AvailableBuffer(), counters[name], 10))
+			buf.WriteString("</li>")
 		}
-		_, _ = w.Write([]byte("</ul></body></html>"))
+		buf.WriteString("</ul></body></html>")
+		_, _ = w.Write(buf.Bytes())
 	}
 }

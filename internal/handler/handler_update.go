@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/mailru/easyjson"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"go.uber.org/zap"
 )
@@ -36,7 +35,7 @@ func UpdateMetricsJSONHandler(updater MetricUpdater, auditor AuditPublisher, log
 		}
 
 		var req models.Metrics
-		if err := easyjson.UnmarshalFromReader(r.Body, &req); err != nil {
+		if err := decodeBody(r, &req); err != nil {
 			// client error: not logged, the access log already records the 400
 			http.Error(w, msgInvalidJSONBody, http.StatusBadRequest)
 			return
@@ -81,7 +80,7 @@ func UpdateMetricsBatchJSONHandler(updater MetricBatchUpdater, auditor AuditPubl
 		}
 
 		var req models.MetricsList
-		if err := easyjson.UnmarshalFromReader(r.Body, &req); err != nil {
+		if err := decodeBody(r, &req); err != nil {
 			http.Error(w, msgInvalidJSONBody, http.StatusBadRequest)
 			return
 		}

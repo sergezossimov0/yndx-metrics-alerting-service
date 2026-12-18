@@ -3,6 +3,7 @@
 package compress
 
 import (
+	"bufio"
 	"bytes"
 	"compress/gzip"
 	"io"
@@ -40,9 +41,50 @@ func PutWriter(zw *gzip.Writer) {
 	writerPool.Put(zw)
 }
 
-// NewReader returns a reader that decompresses gzip data from r.
-func NewReader(r io.Reader) (*gzip.Reader, error) {
-	return gzip.NewReader(r)
+// Reader decompresses gzip data; get one with GetReader.
+//
+// It keeps its own bufio.Reader: gzip.Reader.Reset wraps a source that is not
+// an io.ByteReader (a request body is not) in a new 4 KB bufio.Reader on
+// every call, while a bufio.Reader passed in is used as is.
+type Reader struct {
+	br *bufio.Reader
+	zr gzip.Reader
+}
+
+// Read reads decompressed data.
+func (r *Reader) Read(p []byte) (int, error) {
+	return r.zr.Read(p)
+}
+
+// readerPool reuses gzip readers: a new one allocates a 32 KB DEFLATE window
+// and a 4 KB buffer, about 46 KB per request, while Reset keeps them.
+// Profiling the server under load showed that this was half of all its
+// allocations.
+var readerPool = sync.Pool{
+	New: func() any {
+		return &Reader{br: bufio.NewReader(nil)}
+	},
+}
+
+// GetReader returns a pooled reader that decompresses gzip data from r.
+// If r does not start with a valid gzip header, GetReader puts the reader
+// back itself and returns the error. Otherwise the caller must return it with
+// PutReader exactly once: a reader put twice would be handed to two callers
+// at the same time.
+func GetReader(r io.Reader) (*Reader, error) {
+	zr := readerPool.Get().(*Reader)
+	zr.br.Reset(r)
+	if err := zr.zr.Reset(zr.br); err != nil {
+		PutReader(zr)
+		return nil, err
+	}
+	return zr, nil
+}
+
+// PutReader returns r to the pool; r must not be used afterwards.
+func PutReader(r *Reader) {
+	r.br.Reset(nil) // drop the reference to the previous source
+	readerPool.Put(r)
 }
 
 // Compress gzips data in one call; convenient for small request bodies.

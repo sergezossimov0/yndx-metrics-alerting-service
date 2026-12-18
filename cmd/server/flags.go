@@ -20,6 +20,7 @@ type serverConfig struct {
 	key             string // empty disables signing
 	auditFile       string // empty disables the file audit sink
 	auditURL        string // empty disables the HTTP audit sink
+	pprofAddress    string // empty disables the pprof listener
 }
 
 // ---- resolveConfig reads configuration from command line arguments and environment variables.
@@ -50,6 +51,7 @@ func resolveConfig() (*serverConfig, error) {
 
 	fs.StringVar(&cfg.auditFile, "audit-file", "", "file to append audit events to (empty disables)")
 	fs.StringVar(&cfg.auditURL, "audit-url", "", "URL to POST audit events to (empty disables)")
+	fs.StringVar(&cfg.pprofAddress, "pprof", "", "address of the pprof listener, e.g. localhost:6060 (empty disables)")
 
 	if err := fs.Parse(config.NormalizeHelpArg(os.Args[1:])); err != nil {
 		return nil, err
@@ -119,6 +121,10 @@ func applyEnv(cfg *serverConfig) error {
 
 	if v, ok := os.LookupEnv("AUDIT_URL"); ok && v != "" {
 		cfg.auditURL = v
+	}
+
+	if v, ok := os.LookupEnv("PPROF_ADDRESS"); ok && v != "" {
+		cfg.pprofAddress = v
 	}
 
 	return nil

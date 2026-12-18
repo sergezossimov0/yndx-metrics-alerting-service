@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/compress"
+	"go.uber.org/zap"
 )
 
 func TestCompressWriter_SmallBodyIsNotCompressed(t *testing.T) {
@@ -232,4 +233,86 @@ func decodeGzipBody(t *testing.T, raw []byte) string {
 		t.Fatalf("failed to decode gzip body: %v", err)
 	}
 	return string(decoded)
+}
+
+// closeCountingBody records how many times the request body was closed.
+type closeCountingBody struct {
+	io.Reader
+	closes int
+}
+
+func (b *closeCountingBody) Close() error {
+	b.closes++
+	return nil
+}
+
+func gzipped(t *testing.T, s string) []byte {
+	t.Helper()
+	data, err := compress.Compress([]byte(s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+// The decompressor goes back to the pool on the first Close only; a second
+// Close must neither put it back again nor close the body twice, and a read
+// after Close must fail rather than return another request's data.
+func TestCompressReader_SecondCloseIsNoopAndReadAfterCloseFails(t *testing.T) {
+	body := &closeCountingBody{Reader: bytes.NewReader(gzipped(t, "payload"))}
+	cr, err := newCompressReader(body)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, err := io.ReadAll(cr); err != nil || string(got) != "payload" {
+		t.Fatalf("expected %q, got %q (err %v)", "payload", got, err)
+	}
+
+	if err := cr.Close(); err != nil {
+		t.Fatalf("unexpected error on first Close: %v", err)
+	}
+	if err := cr.Close(); err != nil {
+		t.Fatalf("unexpected error on second Close: %v", err)
+	}
+	if body.closes != 1 {
+		t.Fatalf("expected the body to be closed once, got %d", body.closes)
+	}
+	if _, err := cr.Read(make([]byte, 1)); err == nil {
+		t.Fatal("expected an error reading after Close")
+	}
+}
+
+// Requests decompressed one after another reuse pooled readers; each handler
+// must see exactly its own body.
+func TestCompressionHandler_SequentialGzipRequestsSeeOwnBodies(t *testing.T) {
+	h := CompressionHandler(zap.NewNop())(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got, err := io.ReadAll(r.Body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		_, _ = w.Write(got)
+	}))
+
+	bodies := []string{
+		strings.Repeat(`{"id":"Alloc","type":"gauge","value":1.5},`, 200),
+		`{"id":"PollCount","type":"counter","delta":1}`,
+		"",
+		`[{"id":"HeapAlloc","type":"gauge","value":2}]`,
+	}
+	for round := 0; round < 3; round++ {
+		for i, want := range bodies {
+			req := httptest.NewRequest(http.MethodPost, "/updates/", bytes.NewReader(gzipped(t, want)))
+			req.Header.Set("Content-Encoding", "gzip")
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+
+			if rec.Code != http.StatusOK {
+				t.Fatalf("round %d, body %d: expected 200, got %d", round, i, rec.Code)
+			}
+			if got := rec.Body.String(); got != want {
+				t.Fatalf("round %d, body %d: expected %d bytes, got %d", round, i, len(want), len(got))
+			}
+		}
+	}
 }

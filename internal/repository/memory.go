@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"maps"
 	"sync"
 
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
@@ -76,26 +77,17 @@ func (s *MemStorage) ListGauges(_ context.Context) map[string]float64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	// Create a copy of the Gauges map to avoid exposing internal state
-	gaugesCopy := make(map[string]float64)
-	for k, v := range s.gauges {
-		gaugesCopy[k] = v
-	}
-
-	return gaugesCopy
+	// a copy, so callers never see the internal map; Clone sizes it at once
+	// instead of growing it while copying
+	return maps.Clone(s.gauges)
 }
 
 func (s *MemStorage) ListCounters(_ context.Context) map[string]int64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	// Create a copy of the Counters map to avoid exposing internal state
-	countersCopy := make(map[string]int64)
-	for k, v := range s.counters {
-		countersCopy[k] = v
-	}
-
-	return countersCopy
+	// a copy, so callers never see the internal map
+	return maps.Clone(s.counters)
 }
 
 func (s *MemStorage) GetGauge(_ context.Context, name string) (float64, bool) {
