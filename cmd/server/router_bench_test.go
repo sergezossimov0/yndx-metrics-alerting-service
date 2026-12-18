@@ -8,10 +8,11 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
-	"go.uber.org/zap"
 )
 
 var benchSignKey = []byte("bench-secret-key")

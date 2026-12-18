@@ -5,10 +5,11 @@ import (
 	"net/http"
 	"time"
 
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry"
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry"
 )
 
 // shutdownFlushTimeout bounds the whole final report, not a single request.

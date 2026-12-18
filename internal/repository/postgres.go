@@ -9,9 +9,10 @@ import (
 	"slices"
 	"time"
 
+	"go.uber.org/zap"
+
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/retry"
-	"go.uber.org/zap"
 )
 
 // The metrics table is created by the migrations in the migrations directory

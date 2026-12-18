@@ -10,10 +10,11 @@ import (
 	"testing"
 	"time"
 
-	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
+
+	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
 )
 
 func TestReportOnceJSON_SendsAllMetricsInOneBatch(t *testing.T) {

@@ -4,8 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"go.uber.org/zap"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 )
 
 const (

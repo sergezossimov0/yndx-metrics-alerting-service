@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/mailru/easyjson"
+
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )
 

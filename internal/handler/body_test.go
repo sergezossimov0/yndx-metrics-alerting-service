@@ -12,10 +12,11 @@ import (
 	"sync"
 	"testing"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
-	"go.uber.org/zap"
 )
 
 func TestReadBody_PlainBodyComesFromPooledBuffer(t *testing.T) {

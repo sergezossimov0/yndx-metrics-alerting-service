@@ -7,9 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/signature"
-	"go.uber.org/zap"
 )
 
 // postWithBadSignature sends a valid metric with a signature that matches no

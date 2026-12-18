@@ -5,8 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata"
 	"go.uber.org/zap"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata"
 )
 
 // agentEvent is the event of one agent report: the names of its metrics.

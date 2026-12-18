@@ -12,12 +12,13 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"go.uber.org/zap"
+	"golang.org/x/sync/errgroup"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/config"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/handler"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/logger"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/usecase"
-	"go.uber.org/zap"
-	"golang.org/x/sync/errgroup"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )

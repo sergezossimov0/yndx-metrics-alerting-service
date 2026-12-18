@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/mailru/easyjson"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata"
 	models "github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/model"
 )

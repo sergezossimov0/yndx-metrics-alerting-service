@@ -8,10 +8,11 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"go.uber.org/zap/zaptest/observer"
+
+	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/audit"
 )
 
 // newObservedLogger returns a logger that keeps entries in memory, so a test

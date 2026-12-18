@@ -8,9 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"go.uber.org/zap"
+
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/benchdata"
 	"github.com/sergezossimov0/yndx-metrics-alerting-service.git/internal/repository"
-	"go.uber.org/zap"
 )
 
 // BenchmarkCollectOnce measures one runtime poll: runtime.ReadMemStats (it
