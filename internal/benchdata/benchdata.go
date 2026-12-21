@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"strconv"
+	"testing"
 
 	"github.com/mailru/easyjson"
 
@@ -62,37 +63,47 @@ func Batch(n int) []models.Metrics {
 	return batch
 }
 
-// JSON returns batch as the JSON array the agent sends.
-func JSON(batch []models.Metrics) []byte {
+// JSON returns batch as the JSON array the agent sends. It fails tb if the
+// batch cannot be marshaled.
+func JSON(tb testing.TB, batch []models.Metrics) []byte {
+	tb.Helper()
 	data, err := easyjson.Marshal(models.MetricsList(batch))
 	if err != nil {
-		panic("benchdata: marshal batch: " + err.Error())
+		tb.Fatalf("benchdata: marshal batch: %v", err)
 	}
 	return data
 }
 
 // Gzip compresses data at the level the agent uses (BestSpeed). It does not
 // call package compress, so that compress can benchmark against this data.
-func Gzip(data []byte) []byte {
+// It fails tb if compression fails.
+func Gzip(tb testing.TB, data []byte) []byte {
+	tb.Helper()
 	var buf bytes.Buffer
 	zw, err := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
 	if err != nil {
-		panic("benchdata: gzip writer: " + err.Error())
+		tb.Fatalf("benchdata: gzip writer: %v", err)
 	}
 	if _, err := zw.Write(data); err != nil {
-		panic("benchdata: gzip write: " + err.Error())
+		tb.Fatalf("benchdata: gzip write: %v", err)
 	}
 	if err := zw.Close(); err != nil {
-		panic("benchdata: gzip close: " + err.Error())
+		tb.Fatalf("benchdata: gzip close: %v", err)
 	}
 	return buf.Bytes()
 }
 
-// AgentBatchJSON is JSON(AgentBatch()).
-func AgentBatchJSON() []byte { return JSON(AgentBatch()) }
+// AgentBatchJSON is JSON(tb, AgentBatch()).
+func AgentBatchJSON(tb testing.TB) []byte {
+	tb.Helper()
+	return JSON(tb, AgentBatch())
+}
 
-// AgentBatchGzip is Gzip(AgentBatchJSON()), the body of one agent request.
-func AgentBatchGzip() []byte { return Gzip(AgentBatchJSON()) }
+// AgentBatchGzip is Gzip(tb, AgentBatchJSON(tb)), the body of one agent request.
+func AgentBatchGzip(tb testing.TB) []byte {
+	tb.Helper()
+	return Gzip(tb, AgentBatchJSON(tb))
+}
 
 // gauge gives every metric a different, non-round value, so the JSON looks
 // like real float output and not like a run of small integers.

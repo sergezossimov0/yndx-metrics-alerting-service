@@ -11,7 +11,7 @@ var benchKey = []byte("bench-secret-key")
 // BenchmarkSum measures signing one agent batch body: the agent signs every
 // report, the server every response when a key is set.
 func BenchmarkSum(b *testing.B) {
-	data := benchdata.AgentBatchJSON()
+	data := benchdata.AgentBatchJSON(b)
 	b.ReportAllocs()
 	b.SetBytes(int64(len(data)))
 	for b.Loop() {
@@ -21,7 +21,7 @@ func BenchmarkSum(b *testing.B) {
 
 // BenchmarkVerify measures the check the server makes on every signed request.
 func BenchmarkVerify(b *testing.B) {
-	data := benchdata.AgentBatchJSON()
+	data := benchdata.AgentBatchJSON(b)
 	sig := Sum(data, benchKey)
 	b.ReportAllocs()
 	b.SetBytes(int64(len(data)))
