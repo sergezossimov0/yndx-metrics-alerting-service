@@ -11,7 +11,7 @@ import (
 // BenchmarkCompressAgentBatch measures what the agent pays per report: one
 // agent batch compressed through the writer pool.
 func BenchmarkCompressAgentBatch(b *testing.B) {
-	data := benchdata.AgentBatchJSON()
+	data := benchdata.AgentBatchJSON(b)
 	b.ReportAllocs()
 	b.SetBytes(int64(len(data)))
 	for b.Loop() {
@@ -24,7 +24,7 @@ func BenchmarkCompressAgentBatch(b *testing.B) {
 // BenchmarkDecompressAgentBatch measures what the server pays per request:
 // a reader from the pool, the body read whole, the reader put back.
 func BenchmarkDecompressAgentBatch(b *testing.B) {
-	compressed := benchdata.AgentBatchGzip()
+	compressed := benchdata.AgentBatchGzip(b)
 	b.ReportAllocs()
 	b.SetBytes(int64(len(compressed)))
 	for b.Loop() {

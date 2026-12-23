@@ -35,7 +35,7 @@ func BenchmarkMetricsListMarshal(b *testing.B) {
 // POST /updates/ and when the snapshot is restored.
 func BenchmarkMetricsListUnmarshal(b *testing.B) {
 	for _, n := range batchSizes {
-		data := benchdata.JSON(benchdata.Batch(n))
+		data := benchdata.JSON(b, benchdata.Batch(n))
 		b.Run("n="+strconv.Itoa(n), func(b *testing.B) {
 			b.ReportAllocs()
 			b.SetBytes(int64(len(data)))

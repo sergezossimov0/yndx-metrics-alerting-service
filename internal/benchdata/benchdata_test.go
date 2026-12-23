@@ -64,13 +64,13 @@ func TestBatch_SizesAndUniqueNames(t *testing.T) {
 
 // The data must be the same on every call, or benchmark runs are not comparable.
 func TestAgentBatchJSON_IsStable(t *testing.T) {
-	if !bytes.Equal(AgentBatchJSON(), AgentBatchJSON()) {
+	if !bytes.Equal(AgentBatchJSON(t), AgentBatchJSON(t)) {
 		t.Fatal("AgentBatchJSON differs between calls")
 	}
 }
 
 func TestAgentBatchGzip_RoundTrip(t *testing.T) {
-	zr, err := gzip.NewReader(bytes.NewReader(AgentBatchGzip()))
+	zr, err := gzip.NewReader(bytes.NewReader(AgentBatchGzip(t)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ var update = flag.Bool("update", false, "rewrite profiles/load/batch.json from A
 //
 //	go test ./internal/benchdata -run TestLoadBatchFile -update
 func TestLoadBatchFile_MatchesAgentBatch(t *testing.T) {
-	want := AgentBatchJSON()
+	want := AgentBatchJSON(t)
 	if *update {
 		if err := os.WriteFile(loadBatchFile, want, 0o644); err != nil {
 			t.Fatal(err)

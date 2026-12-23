@@ -57,8 +57,8 @@ func serveBench(b *testing.B, h http.Handler, newReq func() *http.Request) {
 // the whole middleware chain: logging, gzip, signature, handler, storage,
 // audit. Each variant adds one layer to the previous one.
 func BenchmarkRouterUpdates(b *testing.B) {
-	plain := benchdata.AgentBatchJSON()
-	compressed := benchdata.AgentBatchGzip()
+	plain := benchdata.AgentBatchJSON(b)
+	compressed := benchdata.AgentBatchGzip(b)
 	sig := signature.Sum(plain, benchSignKey)
 
 	cases := []struct {
@@ -100,7 +100,7 @@ func BenchmarkRouterUpdates(b *testing.B) {
 func filledRouter(b *testing.B) http.Handler {
 	b.Helper()
 	h := benchRouter(b, nil, false)
-	req := httptest.NewRequest(http.MethodPost, "/updates/", bytes.NewReader(benchdata.AgentBatchJSON()))
+	req := httptest.NewRequest(http.MethodPost, "/updates/", bytes.NewReader(benchdata.AgentBatchJSON(b)))
 	req.Header.Set("Content-Type", "application/json")
 	res := httptest.NewRecorder()
 	h.ServeHTTP(res, req)
